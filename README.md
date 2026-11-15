@@ -1,5 +1,5 @@
 # Projet mini-SOC 
-Projet réalisé dans le cadre de l'UE SECRES (Master RESeaux : Internet, Cybersécurité, Cloud et Automatisation, 2026-2027) dédié à la conception et au développement d’un mini-SOC.
+Projet réalisé dans le cadre de l'UE SECRES (Master RESeaux : Internet, Cybersécurité, Cloud et Automatisation, 2026-2027), dédié à la conception et au développement d’un mini-SOC.
 
 **Auteurs** : Matthieu Dartois, Ines Harraoui, Loïc Huang, Qinghui Lin
 
