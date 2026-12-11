@@ -1,2 +1,53 @@
-.git
-clab-soc
+# --- containerlab ---------------------------------------------------------------
+# Lab directories generated at deploy time (inventories, TLS, state, ...)
+clab-*/
+# Topology backups made by containerlab
+*.clab.yml.bak
+.*.clab.yml.bak
+# Captures made with containerlab / wireshark / tcpdump
+*.pcap
+*.pcapng
+
+# --- secrets / local configuration --------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+id_rsa*
+id_ed25519*
+
+# --- logs and runtime files ---------------------------------------------------
+*.log
+logs/
+*.pid
+*.sock
+
+# --- SOC data (exports, dumps) ------------------------------------------------
+*.tar
+*.tar.gz
+*.tgz
+data/
+
+# --- Python (scripts, ansible, nornir) ----------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+*.retry
+
+# --- editors / OS -------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# --- Claude Code local settings -----------------------------------------------
+.claude/settings.local.json
