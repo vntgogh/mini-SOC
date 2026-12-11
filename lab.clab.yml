@@ -1,0 +1,60 @@
+name: soc
+prefix: secres
+
+# Out-of-band management network (controller <-> edges SSH, docker exec, apk).
+# Data traffic must never use it, so its subnet must not overlap any data-plane
+# addressing.
+mgmt:
+  network: clab-mgmt-secres
+  ipv4-subnet: 172.0.255.0/24
+  ipv4-gw: 172.0.255.1
+
+topology:
+  groups:
+    switches:
+      kind: ovs-bridge
+    hosts:
+      kind: linux
+      image: alpine:latest
+      # image: build local docker image with needed tools then reference it here
+
+  nodes:
+    # controller:
+    #   kind: linux
+
+    switch1:
+      group: switches
+
+    host1:
+      group: hosts
+      mgmt-ipv4: 172.0.255.10
+      exec:
+        - ip link set dev eth1 address 00:00:00:00:00:01
+        - ip addr add 10.0.0.10/24 dev eth1
+
+    host2:
+      group: hosts
+      mgmt-ipv4: 172.0.255.20
+      exec:
+        - ip link set dev eth1 address 00:00:00:00:00:02
+        - ip addr add 10.0.0.20/24 dev eth1
+
+    host3:
+      group: hosts
+      mgmt-ipv4: 172.0.255.30
+      exec:
+        - ip link set dev eth1 address 00:00:00:00:00:03
+        - ip addr add 10.0.0.30/24 dev eth1
+
+    host4:
+      group: hosts
+      mgmt-ipv4: 172.0.255.40
+      exec:
+        - ip link set dev eth1 address 00:00:00:00:00:04
+        - ip addr add 10.0.0.40/24 dev eth1
+
+  links:
+    - endpoints: ["host1:eth1", "switch1:p1"]
+    - endpoints: ["host2:eth1", "switch1:p2"]
+    - endpoints: ["host3:eth1", "switch1:p3"]
+    - endpoints: ["host4:eth1", "switch1:p4"]
