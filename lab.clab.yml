@@ -1,9 +1,8 @@
 name: soc
 prefix: secres
 
-# Out-of-band management network (controller <-> edges SSH, docker exec, apk).
-# Data traffic must never use it, so its subnet must not overlap any data-plane
-# addressing.
+# Out-of-band management network
+# Data traffic must never use it, so its subnet must not overlap any data-plane addressing.
 mgmt:
   network: clab-mgmt-secres
   ipv4-subnet: 172.0.255.0/24
@@ -12,7 +11,10 @@ mgmt:
 topology:
   groups:
     switches:
-      kind: ovs-bridge
+      # Open vSwitch running *inside* a minimal container (see images/ovs-switch)
+      # build: docker build -t secres/ovs-switch:latest images/ovs-switch
+      kind: linux
+      image: secres/ovs-switch:latest
     hosts:
       kind: linux
       image: alpine:latest
@@ -24,6 +26,17 @@ topology:
 
     switch1:
       group: switches
+      mgmt-ipv4: 172.0.255.100
+      binds:
+        - configs/switch1.flows:/etc/openvswitch/switch1.flows:ro
+      env:
+        OVS_BRIDGE: switch1
+        OVS_PORTS: p1,p2,p3,p4
+        OVS_HWADDR: "00:00:00:00:00:0A"
+        OVS_DPID: "000000000000000a"
+        OVS_FAIL_MODE: secure
+        # Static flow table (no OpenFlow controller): see configs/switch1.flows
+        OVS_FLOWS_FILE: /etc/openvswitch/switch1.flows
 
     host1:
       group: hosts

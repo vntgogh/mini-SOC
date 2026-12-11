@@ -1,0 +1,15 @@
+# OpenFlow table loaded by switch1 at boot (ovs-ofctl add-flows syntax).
+# The bridge runs with fail_mode=secure and no controller: only what is
+# listed here gets forwarded.
+
+# Default: behave as a normal L2 learning switch.
+priority=50,in_port=1,dl_src=00:00:00:00:00:01,actions=NORMAL
+priority=50,in_port=2,dl_src=00:00:00:00:00:02,actions=NORMAL
+priority=50,in_port=3,dl_src=00:00:00:00:00:03,actions=NORMAL
+priority=50,in_port=4,dl_src=00:00:00:00:00:04,actions=NORMAL
+priority=0,actions=drop
+
+# Examples of security rules to add above the default (higher priority wins):
+# priority=100,ip,nw_src=10.0.0.30,actions=drop                     # block a host
+# priority=50,in_port=1,dl_src=00:00:00:00:00:01,actions=NORMAL     # anti-spoofing
+# priority=49,in_port=1,actions=drop                                #   (pair with above)
