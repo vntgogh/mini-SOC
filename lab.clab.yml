@@ -2,7 +2,6 @@ name: soc
 prefix: secres
 
 # Out-of-band management network
-# Data traffic must never use it, so its subnet must not overlap any data-plane addressing.
 mgmt:
   network: clab-mgmt-secres
   ipv4-subnet: 172.0.255.0/24
@@ -12,62 +11,93 @@ topology:
   groups:
     switches:
       # Open vSwitch running *inside* a minimal container (see images/ovs-switch)
-      # build: docker build -t secres/ovs-switch:latest images/ovs-switch
+      # build: docker build -t secres/ovs-switch:1.0 images/ovs-switch
       kind: linux
-      image: secres/ovs-switch:latest
+      image: secres/ovs-switch:1.0
     hosts:
       kind: linux
-      image: alpine:latest
-      # image: build local docker image with needed tools then reference it here
+      image: alpine:3.25
+    router:
+      kind: frr
+      image: quay.io/frrouting/frr:containerlab-10.7.1
 
   nodes:
-    # controller:
-    #   kind: linux
+    router:
+        group: router
+        mgmt-ipv4: 172.0.255.200
+        startup-config: configs/frr.conf
+        exec:
+          - ip link set dev eth1 address 00:00:00:00:00:06
+          - ip link set dev eth1 up
+          - ip link add link eth1 name eth1.10 type vlan id 10
+          - ip link add link eth1 name eth1.20 type vlan id 20
+          - ip link set dev eth1.10 up
+          - ip link set dev eth1.20 up
 
-    switch1:
+    switch:
       group: switches
       mgmt-ipv4: 172.0.255.100
       binds:
-        - configs/switch1.flows:/etc/openvswitch/switch1.flows:ro
+        - configs/switch.flows:/etc/openvswitch/switch.flows:ro
       env:
-        OVS_BRIDGE: switch1
-        OVS_PORTS: p1,p2,p3,p4
+        OVS_BRIDGE: switch
+        OVS_PORTS: p1,p2,p3,p4,p5,p6
         OVS_HWADDR: "00:00:00:00:00:0A"
         OVS_DPID: "000000000000000a"
         OVS_FAIL_MODE: secure
-        # Static flow table (no OpenFlow controller): see configs/switch1.flows
-        OVS_FLOWS_FILE: /etc/openvswitch/switch1.flows
+        # Static flow table (no OpenFlow controller): see configs/switch.flows
+        OVS_FLOWS_FILE: /etc/openvswitch/switch.flows
+
+    soc:
+      kind: linux
+      image: alpine:3.25
+      mgmt-ipv4: 172.0.255.50
+      exec:
+        - ip link set dev eth1 address 00:00:00:00:00:05
+        - ip link set dev eth1 up
+        - ip addr add 10.0.20.10/24 dev eth1
+        - ip route add 10.0.0.0/16 via 10.0.20.1 dev eth1
 
     host1:
       group: hosts
       mgmt-ipv4: 172.0.255.10
       exec:
         - ip link set dev eth1 address 00:00:00:00:00:01
-        - ip addr add 10.0.0.10/24 dev eth1
+        - ip link set dev eth1 up
+        - ip addr add 10.0.10.10/24 dev eth1
+        - ip route add 10.0.0.0/16 via 10.0.10.1 dev eth1
 
     host2:
       group: hosts
       mgmt-ipv4: 172.0.255.20
       exec:
         - ip link set dev eth1 address 00:00:00:00:00:02
-        - ip addr add 10.0.0.20/24 dev eth1
+        - ip link set dev eth1 up
+        - ip addr add 10.0.10.20/24 dev eth1
+        - ip route add 10.0.0.0/16 via 10.0.10.1 dev eth1
 
     host3:
       group: hosts
       mgmt-ipv4: 172.0.255.30
       exec:
         - ip link set dev eth1 address 00:00:00:00:00:03
-        - ip addr add 10.0.0.30/24 dev eth1
+        - ip link set dev eth1 up
+        - ip addr add 10.0.10.30/24 dev eth1
+        - ip route add 10.0.0.0/16 via 10.0.10.1 dev eth1
 
     host4:
       group: hosts
       mgmt-ipv4: 172.0.255.40
       exec:
         - ip link set dev eth1 address 00:00:00:00:00:04
-        - ip addr add 10.0.0.40/24 dev eth1
+        - ip link set dev eth1 up
+        - ip addr add 10.0.10.40/24 dev eth1
+        - ip route add 10.0.0.0/16 via 10.0.10.1 dev eth1
 
   links:
-    - endpoints: ["host1:eth1", "switch1:p1"]
-    - endpoints: ["host2:eth1", "switch1:p2"]
-    - endpoints: ["host3:eth1", "switch1:p3"]
-    - endpoints: ["host4:eth1", "switch1:p4"]
+    - endpoints: ["host1:eth1", "switch:p1"]
+    - endpoints: ["host2:eth1", "switch:p2"]
+    - endpoints: ["host3:eth1", "switch:p3"]
+    - endpoints: ["host4:eth1", "switch:p4"]
+    - endpoints: ["soc:eth1", "switch:p5"]
+    - endpoints: ["router:eth1", "switch:p6"]
