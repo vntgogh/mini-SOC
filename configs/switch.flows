@@ -1,8 +1,15 @@
-# OpenFlow table loaded by switch at boot (ovs-ofctl add-flows syntax).
-# The bridge runs with fail_mode=secure and no controller: only what is
-# listed here gets forwarded.
+# === TABLE 0 : Contrôle MAC et aiguillage inter-VLAN ===
 
-# Default: behave as a normal L2 learning switch.
+# 1. Trafic du VLAN 10 vers le VLAN 20 -> vérifier l'état de connexion en table 1
+priority=100,in_port=1,dl_src=00:00:00:00:00:01,ip,nw_dst=10.0.20.0/24,actions=ct(table=1)
+priority=100,in_port=2,dl_src=00:00:00:00:00:02,ip,nw_dst=10.0.20.0/24,actions=ct(table=1)
+priority=100,in_port=3,dl_src=00:00:00:00:00:03,ip,nw_dst=10.0.20.0/24,actions=ct(table=1)
+priority=100,in_port=4,dl_src=00:00:00:00:00:04,ip,nw_dst=10.0.20.0/24,actions=ct(table=1)
+
+# 2. Trafic initié par le SOC vers le VLAN 10 -> enregistrer l'état et laisser passer
+priority=100,in_port=5,dl_src=00:00:00:00:00:05,ip,nw_dst=10.0.10.0/24,actions=ct(commit),NORMAL
+
+# 3. Trafic normal
 priority=50,in_port=1,dl_src=00:00:00:00:00:01,actions=NORMAL
 priority=50,in_port=2,dl_src=00:00:00:00:00:02,actions=NORMAL
 priority=50,in_port=3,dl_src=00:00:00:00:00:03,actions=NORMAL
@@ -10,3 +17,12 @@ priority=50,in_port=4,dl_src=00:00:00:00:00:04,actions=NORMAL
 priority=50,in_port=5,dl_src=00:00:00:00:00:05,actions=NORMAL
 priority=50,in_port=6,dl_src=00:00:00:00:00:06,actions=NORMAL
 priority=0,actions=drop
+
+# === TABLE 1 : Filtrage avec état (conntrack) ===
+
+# Autoriser les réponses aux connexions initiées par le SOC
+table=1,priority=200,ct_state=+est+trk,actions=NORMAL
+table=1,priority=200,ct_state=+rel+trk,actions=NORMAL
+
+# Bloquer toute autre nouvelle connexion depuis le VLAN 10 vers le SOC
+table=1,priority=0,actions=drop
