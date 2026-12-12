@@ -27,6 +27,9 @@ priority=0,actions=drop
 # Autoriser les réponses aux connexions initiées par le SOC
 table=1,priority=200,ct_state=+est+trk,actions=NORMAL
 table=1,priority=200,ct_state=+rel+trk,actions=NORMAL
+
+# Port 1515 : s'enregistrer comme agent auprès du manager Wazuh
+# Port 1514 : remontée des logs, alertes, ...
 table=1,priority=150,tcp,nw_dst=10.0.20.10,tp_dst=1514,ct_state=+new+trk,actions=ct(commit),NORMAL
 table=1,priority=150,tcp,nw_dst=10.0.20.10,tp_dst=1515,ct_state=+new+trk,actions=ct(commit),NORMAL
 
