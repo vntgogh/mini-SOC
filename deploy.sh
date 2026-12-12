@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# --- Configuration (à adapter si le nom de ton fichier .clab.yml diffère) ---
+# --- Configuration ---
 IMAGE_NAME="secres/ovs-switch:1.0"
 BUILD_DIR="images/ovs-switch"
 TOPO_FILE="${1:-lab.clab.yml}"

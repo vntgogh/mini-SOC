@@ -10,20 +10,18 @@ mgmt:
 topology:
   groups:
     switches:
-      # Open vSwitch running *inside* a minimal container (see images/ovs-switch)
-      # build: docker build -t secres/ovs-switch:1.0 images/ovs-switch
       kind: linux
       image: secres/ovs-switch:1.0
     hosts:
       kind: linux
       image: alpine:3.25
-    router:
+    routers:
       kind: frr
       image: quay.io/frrouting/frr:containerlab-10.7.1
 
   nodes:
     router:
-        group: router
+        group: routers
         mgmt-ipv4: 172.0.255.200
         startup-config: configs/frr.conf
         exec:
@@ -45,7 +43,7 @@ topology:
         OVS_HWADDR: "00:00:00:00:00:0A"
         OVS_DPID: "000000000000000a"
         OVS_FAIL_MODE: secure
-        # Static flow table (no OpenFlow controller): see configs/switch.flows
+        # Static flow table : voir configs/switch.flows
         OVS_FLOWS_FILE: /etc/openvswitch/switch.flows
 
     soc:
