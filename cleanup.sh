@@ -6,6 +6,10 @@ IMAGES=(
     "secres/ovs-switch:1.0"
     "alpine:3.25"
     "quay.io/frrouting/frr:containerlab-10.7.1"
+    "wazuh/wazuh-certs-generator:0.0.5"
+    "secres/wazuh-manager:4.14.11"
+    "secres/wazuh-indexer:4.14.11"
+    "secres/wazuh-dashboard:4.14.11"
 )
 TOPO_FILE="lab.clab.yml"
 REMOVE_IMAGES=false

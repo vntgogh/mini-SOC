@@ -45,7 +45,9 @@ ovs-vsctl set port p2 tag=10
 ovs-vsctl set port p3 tag=10
 ovs-vsctl set port p4 tag=10
 ovs-vsctl set port p5 tag=20
-ovs-vsctl set port p6 trunks=10,20
+ovs-vsctl set port p6 tag=20
+ovs-vsctl set port p7 tag=20
+ovs-vsctl set port p10 trunks=10,20
 
 # 8. Maintenir le conteneur actif sur les logs OVS
 echo "=== $OVS_BRIDGE prêt (datapath: $OVS_DATAPATH) ==="
