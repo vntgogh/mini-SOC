@@ -1,14 +1,16 @@
 FROM debian:bookworm-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    iproute2 iputils-ping curl gnupg ca-certificates procps snmpd snmp \
+    rsyslog iproute2 iputils-ping curl gnupg ca-certificates procps snmpd snmp \
     && curl -s https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --no-default-keyring --keyring gnupg-ring:/usr/share/keyrings/wazuh.gpg --import \
     && chmod 644 /usr/share/keyrings/wazuh.gpg \
     && echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main" > /etc/apt/sources.list.d/wazuh.list \
     && apt-get update \
     && WAZUH_MANAGER="10.0.20.10" apt-get install -y --no-install-recommends wazuh-agent=4.14.11-1 \
     && sed -i "s/^deb /#deb /" /etc/apt/sources.list.d/wazuh.list \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && sed -i '/imklog/s/^/#/' /etc/rsyslog.conf \
+    && touch /var/log/syslog /var/log/auth.log
 
 # Configuration SNMP
 # load 4 : alerte si la charge CPU sur 1 min est supérieure à 4
@@ -55,7 +57,18 @@ RUN printf '%s\n' \
     '    <run_on_start>yes</run_on_start>' \
     '    <timeout>10</timeout>' \
     '  </wodle>' \
+    '  <localfile>' \
+    '    <log_format>syslog</log_format>' \
+    '    <location>/var/log/syslog</location>' \
+    '  </localfile>' \
+    '  <localfile>' \
+    '    <log_format>syslog</log_format>' \
+    '    <location>/var/log/auth.log</location>' \
+    '  </localfile>' \
     '</ossec_config>' \
     >> /var/ossec/etc/ossec.conf
 
-CMD ["sleep", "infinity"]
+COPY entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

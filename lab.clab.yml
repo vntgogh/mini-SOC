@@ -120,8 +120,6 @@ topology:
         - ip link set dev eth1 up
         - ip addr add 10.0.10.10/24 dev eth1
         - ip route add 10.0.0.0/16 via 10.0.10.1 dev eth1
-        - /usr/sbin/snmpd -Lsd -Lf /var/log/snmpd.log -p /run/snmpd.pid
-        - /var/ossec/bin/wazuh-control start
 
     host2:
       group: hosts
@@ -131,8 +129,6 @@ topology:
         - ip link set dev eth1 up
         - ip addr add 10.0.10.20/24 dev eth1
         - ip route add 10.0.0.0/16 via 10.0.10.1 dev eth1
-        - /usr/sbin/snmpd -Lsd -Lf /var/log/snmpd.log -p /run/snmpd.pid
-        - /var/ossec/bin/wazuh-control start
 
     host3:
       group: hosts
@@ -142,8 +138,6 @@ topology:
         - ip link set dev eth1 up
         - ip addr add 10.0.10.30/24 dev eth1
         - ip route add 10.0.0.0/16 via 10.0.10.1 dev eth1
-        - /usr/sbin/snmpd -Lsd -Lf /var/log/snmpd.log -p /run/snmpd.pid
-        - /var/ossec/bin/wazuh-control start
 
     host4:
       group: hosts
@@ -153,8 +147,6 @@ topology:
         - ip link set dev eth1 up
         - ip addr add 10.0.10.40/24 dev eth1
         - ip route add 10.0.0.0/16 via 10.0.10.1 dev eth1
-        - /usr/sbin/snmpd -Lsd -Lf /var/log/snmpd.log -p /run/snmpd.pid
-        - /var/ossec/bin/wazuh-control start
 
   links:
     - endpoints: ["host1:eth1", "switch:p1"]
