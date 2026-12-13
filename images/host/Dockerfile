@@ -1,0 +1,61 @@
+FROM debian:bookworm-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    iproute2 iputils-ping curl gnupg ca-certificates procps snmpd snmp \
+    && curl -s https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --no-default-keyring --keyring gnupg-ring:/usr/share/keyrings/wazuh.gpg --import \
+    && chmod 644 /usr/share/keyrings/wazuh.gpg \
+    && echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main" > /etc/apt/sources.list.d/wazuh.list \
+    && apt-get update \
+    && WAZUH_MANAGER="10.0.20.10" apt-get install -y --no-install-recommends wazuh-agent=4.14.11-1 \
+    && sed -i "s/^deb /#deb /" /etc/apt/sources.list.d/wazuh.list \
+    && rm -rf /var/lib/apt/lists/*
+
+# Configuration SNMP
+# load 4 : alerte si la charge CPU sur 1 min est supérieure à 4
+# extend disk : retourne 0 si occupation <= 85%, 1 si espace libre < 15%
+RUN printf '%s\n' \
+    'agentAddress udp:161' \
+    'rocommunity soc-ro 127.0.0.1' \
+    'rocommunity soc-ro 10.0.20.0/24' \
+    'load 4' \
+    'extend disk /bin/sh -c '\''df -P / | awk "NR==2 && \\$5+0 > 85 {exit 1}"'\''' \
+    > /etc/snmp/snmpd.conf
+
+# Script de collecte SNMP dynamique (résout l'ifindex variable de eth1)
+# 1.3.6.1.2.1.1.3.0                              : durée de fonctionnement du système (uptime)
+# 1.3.6.1.4.1.2021.10.1.3.1                      : moyenne charge du CPU sur 1 min
+# 1.3.6.1.4.1.2021.4.6.0                         : mémoire libre en Ko
+# 1.3.6.1.4.1.2021.10.1.100.1                    : surcharge CPU sur moyenne 1 min, 0=OK, 1=ALERT
+# 1.3.6.1.4.1.8072.1.3.2.3.1.4.4.100.105.115.107 : espace libre < 15% sur /, 0=OK, 1=ALERT
+# 1.3.6.1.2.1.2.2.1.8.eth1_idx                   : statut de l'interface eth1, 1=up, 2=down
+RUN printf '%s\n' \
+    '#!/bin/sh' \
+    'ETH1_IDX=$(cat /sys/class/net/eth1/ifindex 2>/dev/null)' \
+    'OIDS="' \
+    '  1.3.6.1.2.1.1.3.0' \
+    '  1.3.6.1.4.1.2021.10.1.3.1' \
+    '  1.3.6.1.4.1.2021.4.6.0' \
+    '  1.3.6.1.4.1.2021.10.1.100.1' \
+    '  1.3.6.1.4.1.8072.1.3.2.3.1.4.4.100.105.115.107' \
+    '"' \
+    '[ -n "$ETH1_IDX" ] && OIDS="$OIDS 1.3.6.1.2.1.2.2.1.8.${ETH1_IDX}"' \
+    '/usr/bin/snmpget -v2c -c soc-ro -Oq 127.0.0.1 $OIDS | paste -sd " "' \
+    > /usr/local/bin/snmp-poll.sh && chmod +x /usr/local/bin/snmp-poll.sh
+
+# Règle Wazuh pour la remontée des données SNMP
+RUN printf '%s\n' \
+    '' \
+    '<ossec_config>' \
+    '  <wodle name="command">' \
+    '    <disabled>no</disabled>' \
+    '    <tag>snmp-local</tag>' \
+    '    <command>/usr/local/bin/snmp-poll.sh</command>' \
+    '    <interval>60s</interval>' \
+    '    <ignore_output>no</ignore_output>' \
+    '    <run_on_start>yes</run_on_start>' \
+    '    <timeout>10</timeout>' \
+    '  </wodle>' \
+    '</ossec_config>' \
+    >> /var/ossec/etc/ossec.conf
+
+CMD ["sleep", "infinity"]
