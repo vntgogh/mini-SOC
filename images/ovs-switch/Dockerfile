@@ -1,6 +1,4 @@
 # Minimal Open vSwitch node for containerlab.
-# Only busybox (from alpine) + the openvswitch package (ovsdb-server,
-# ovs-vswitchd, ovs-vsctl, ovs-ofctl, ovs-appctl, ...).
 FROM alpine:3.23
 
 RUN apk add --no-cache openvswitch \
@@ -10,7 +8,7 @@ COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
 # Bridge settings (overridable from the containerlab topology via `env:`).
-ENV OVS_BRIDGE=switch1 \
+ENV OVS_BRIDGE=switch \
     OVS_PORTS="" \
     OVS_HWADDR="" \
     OVS_DPID="" \
