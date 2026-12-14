@@ -39,12 +39,21 @@ topology:
         - configs/switch.flows:/etc/openvswitch/switch.flows:ro
       env:
         OVS_BRIDGE: switch
-        OVS_PORTS: p1,p2,p3,p4,p5,p6,p7,p10
+        OVS_PORTS: p1,p2,p3,p4,p5,p6,p7,p8,p10
         OVS_HWADDR: "00:00:00:00:00:0A"
         OVS_DPID: "000000000000000a"
         OVS_FAIL_MODE: secure
         # Static flow table : voir configs/switch.flows
         OVS_FLOWS_FILE: /etc/openvswitch/switch.flows
+
+    suricata:
+      kind : linux
+      image : secres/suricata:1.0
+      mgmt-ipv4: 172.0.255.60
+      exec:
+        - ip link set dev eth1 address 00:00:00:00:00:08
+        - ip link set dev eth1 up
+        - suricata -c /etc/suricata/suricata.yaml -i eth1 -D
 
     wazuh-manager:
       kind: linux
@@ -157,3 +166,4 @@ topology:
     - endpoints: ["wazuh-indexer:eth1", "switch:p6"]
     - endpoints: ["wazuh-dashboard:eth1", "switch:p7"]
     - endpoints: ["router:eth1", "switch:p10"]
+    - endpoints: ["suricata:eth1", "switch:p8"]

@@ -10,6 +10,7 @@ IMAGES=(
     "secres/wazuh-manager:4.14.11"
     "secres/wazuh-indexer:4.14.11"
     "secres/wazuh-dashboard:4.14.11"
+    "secres/suricata:1.0"
 )
 TOPO_FILE="lab.clab.yml"
 REMOVE_IMAGES=false
