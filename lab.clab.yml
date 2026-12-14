@@ -50,10 +50,14 @@ topology:
       kind : linux
       image : secres/suricata:1.0
       mgmt-ipv4: 172.0.255.60
+      binds: 
+        - configs/suricata:/etc/suricata/custom-rules:ro
       exec:
         - ip link set dev eth1 address 00:00:00:00:00:08
         - ip link set dev eth1 up
-        - suricata -c /etc/suricata/suricata.yaml -i eth1 -D
+        - mkdir -p /var/lib/suricata/rules
+        - ln -sf /etc/suricata/custom-rules/local.rules /var/lib/suricata/rules/suricata.rules
+        - suricata -c /etc/suricata/suricata.yaml -S /etc/suricata/custom-rules/local.rules -i eth1 -D
 
     wazuh-manager:
       kind: linux

@@ -1,0 +1,1 @@
+alert icmp any any -> any any (msg:"TEST - Ping ICMP detecte"; sid:1000001; rev:1;)

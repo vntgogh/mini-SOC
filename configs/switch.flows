@@ -12,14 +12,14 @@ priority=100,in_port=6,dl_src=00:00:00:00:00:06,ip,nw_dst=10.0.10.0/24,actions=c
 priority=100,in_port=7,dl_src=00:00:00:00:00:07,ip,nw_dst=10.0.10.0/24,actions=ct(commit),NORMAL
 
 # 3. Trafic normal
-priority=50,in_port=1,dl_src=00:00:00:00:00:01,actions=NORMAL
-priority=50,in_port=2,dl_src=00:00:00:00:00:02,actions=NORMAL
-priority=50,in_port=3,dl_src=00:00:00:00:00:03,actions=NORMAL
-priority=50,in_port=4,dl_src=00:00:00:00:00:04,actions=NORMAL
-priority=50,in_port=5,dl_src=00:00:00:00:00:05,actions=NORMAL
-priority=50,in_port=6,dl_src=00:00:00:00:00:06,actions=NORMAL
-priority=50,in_port=7,dl_src=00:00:00:00:00:07,actions=NORMAL
-priority=50,in_port=10,dl_src=00:00:00:00:00:10,actions=NORMAL
+priority=50,in_port=1,dl_src=00:00:00:00:00:01,actions=output:8,NORMAL
+priority=50,in_port=2,dl_src=00:00:00:00:00:02,actions=output:8,NORMAL
+priority=50,in_port=3,dl_src=00:00:00:00:00:03,actions=output:8,NORMAL
+priority=50,in_port=4,dl_src=00:00:00:00:00:04,actions=output:8,NORMAL
+priority=50,in_port=5,dl_src=00:00:00:00:00:05,actions=output:8,NORMAL
+priority=50,in_port=6,dl_src=00:00:00:00:00:06,actions=output:8,NORMAL
+priority=50,in_port=7,dl_src=00:00:00:00:00:07,actions=output:8,NORMAL
+priority=50,in_port=10,dl_src=00:00:00:00:00:10,actions=output:8,NORMAL
 priority=0,actions=drop
 
 # === TABLE 1 : Filtrage avec état (conntrack) ===
