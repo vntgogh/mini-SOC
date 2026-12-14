@@ -55,8 +55,10 @@ topology:
       exec:
         - ip link set dev eth1 address 00:00:00:00:00:08
         - ip link set dev eth1 up
+        - ip addr add 10.0.20.13/24 dev eth1
         - mkdir -p /var/lib/suricata/rules
         - ln -sf /etc/suricata/custom-rules/local.rules /var/lib/suricata/rules/suricata.rules
+        - /var/ossec/bin/wazuh-control start
         - suricata -c /etc/suricata/suricata.yaml -S /etc/suricata/custom-rules/local.rules -i eth1 -D
 
     wazuh-manager:

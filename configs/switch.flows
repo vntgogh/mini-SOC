@@ -19,6 +19,7 @@ priority=50,in_port=4,dl_src=00:00:00:00:00:04,actions=output:8,NORMAL
 priority=50,in_port=5,dl_src=00:00:00:00:00:05,actions=output:8,NORMAL
 priority=50,in_port=6,dl_src=00:00:00:00:00:06,actions=output:8,NORMAL
 priority=50,in_port=7,dl_src=00:00:00:00:00:07,actions=output:8,NORMAL
+priority=50,in_port=8,dl_src=00:00:00:00:00:08,actions=NORMAL
 priority=50,in_port=10,dl_src=00:00:00:00:00:10,actions=output:8,NORMAL
 priority=0,actions=drop
 
