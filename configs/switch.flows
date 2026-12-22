@@ -1,0 +1,37 @@
+# === TABLE 0 : Contrôle MAC et aiguillage inter-VLAN ===
+
+# 1. Trafic du VLAN 10 vers le VLAN 20 -> vérifier l'état de connexion en table 1
+priority=100,in_port=1,dl_src=00:00:00:00:00:01,ip,nw_dst=10.0.20.0/24,actions=ct(table=1)
+priority=100,in_port=2,dl_src=00:00:00:00:00:02,ip,nw_dst=10.0.20.0/24,actions=ct(table=1)
+priority=100,in_port=3,dl_src=00:00:00:00:00:03,ip,nw_dst=10.0.20.0/24,actions=ct(table=1)
+priority=100,in_port=4,dl_src=00:00:00:00:00:04,ip,nw_dst=10.0.20.0/24,actions=ct(table=1)
+
+# 2. Trafic initié par le SOC vers le VLAN 10 -> enregistrer l'état et laisser passer
+priority=100,in_port=5,dl_src=00:00:00:00:00:05,ip,nw_dst=10.0.10.0/24,actions=ct(commit),NORMAL
+priority=100,in_port=6,dl_src=00:00:00:00:00:06,ip,nw_dst=10.0.10.0/24,actions=ct(commit),NORMAL
+priority=100,in_port=7,dl_src=00:00:00:00:00:07,ip,nw_dst=10.0.10.0/24,actions=ct(commit),NORMAL
+
+# 3. Trafic normal
+priority=50,in_port=1,dl_src=00:00:00:00:00:01,actions=NORMAL
+priority=50,in_port=2,dl_src=00:00:00:00:00:02,actions=NORMAL
+priority=50,in_port=3,dl_src=00:00:00:00:00:03,actions=NORMAL
+priority=50,in_port=4,dl_src=00:00:00:00:00:04,actions=NORMAL
+priority=50,in_port=5,dl_src=00:00:00:00:00:05,actions=NORMAL
+priority=50,in_port=6,dl_src=00:00:00:00:00:06,actions=NORMAL
+priority=50,in_port=7,dl_src=00:00:00:00:00:07,actions=NORMAL
+priority=50,in_port=10,dl_src=00:00:00:00:00:10,actions=NORMAL
+priority=0,actions=drop
+
+# === TABLE 1 : Filtrage avec état (conntrack) ===
+
+# Autoriser les réponses aux connexions initiées par le SOC
+table=1,priority=200,ct_state=+est+trk,actions=NORMAL
+table=1,priority=200,ct_state=+rel+trk,actions=NORMAL
+
+# Port 1515 : s'enregistrer comme agent auprès du manager Wazuh
+# Port 1514 : remontée des logs, alertes, ...
+table=1,priority=150,tcp,nw_dst=10.0.20.10,tp_dst=1514,ct_state=+new+trk,actions=ct(commit),NORMAL
+table=1,priority=150,tcp,nw_dst=10.0.20.10,tp_dst=1515,ct_state=+new+trk,actions=ct(commit),NORMAL
+
+# Bloquer toute autre nouvelle connexion depuis le VLAN 10 vers le SOC
+table=1,priority=0,actions=drop

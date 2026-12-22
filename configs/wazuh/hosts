@@ -1,0 +1,5 @@
+127.0.0.1   localhost
+::1         localhost ip6-localhost ip6-loopback
+10.0.20.10  wazuh.manager
+10.0.20.11  wazuh.indexer
+10.0.20.12  wazuh.dashboard
