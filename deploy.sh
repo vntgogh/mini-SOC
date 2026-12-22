@@ -8,6 +8,7 @@ IMAGES=(
     "secres/wazuh-indexer:4.14.11|images/wazuh/indexer"
     "secres/wazuh-dashboard:4.14.11|images/wazuh/dashboard"
     "secres/host:1.0|images/host"
+    "secres/firewall:1.0|images/firewall"
 )
 TOPO_FILE="${1:-lab.clab.yml}"
 

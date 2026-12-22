@@ -44,7 +44,7 @@ RUN printf '%s\n' \
     '/usr/bin/snmpget -v2c -c soc-ro -Oq 127.0.0.1 $OIDS | paste -sd " "' \
     > /usr/local/bin/snmp-poll.sh && chmod +x /usr/local/bin/snmp-poll.sh
 
-# Règle Wazuh pour la remontée des données SNMP
+# Règle Wazuh pour la remontée des données SNMP et syslog
 RUN printf '%s\n' \
     '' \
     '<ossec_config>' \
