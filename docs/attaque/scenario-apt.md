@@ -15,13 +15,19 @@ contrôle (C2).
 |---|---|---|---|
 | Victime (phishing) | `host4` | 10.0.10.40 (VLAN 10) | 172.0.255.40 |
 | Serveur C2 distant « Internet » | `attacker` | **203.0.113.50** | 172.0.255.53 |
-| Passerelle / routeur | `router` (FRR) | 10.0.10.1, 10.0.20.1, **203.0.113.1** | 172.0.255.200 |
+| Passerelle / pare-feu | `firewall` (nftables) | 10.0.10.1 (eth1), 10.0.20.1 (eth2), **203.0.113.1 (eth3)** | 172.0.255.200 |
 
-Le serveur `attacker` est relié **directement au routeur** (lien
-point-à-point `router:eth2 ↔ attacker:eth1`, réseau `203.0.113.0/24`), ce qui
+Le serveur `attacker` est relié **directement au pare-feu** (lien
+point-à-point `firewall:eth3 ↔ attacker:eth1`, réseau `203.0.113.0/24`), ce qui
 modélise un hôte « sur Internet » joignable via la passerelle. Les hôtes du
-VLAN 10 ont désormais une **route par défaut** vers `10.0.10.1`, ce qui leur
+réseau entreprise ont une **route par défaut** vers `10.0.10.1`, ce qui leur
 permet d'atteindre `203.0.113.50`.
+
+> Le pare-feu applique une politique `drop` par défaut (`configs/firewall/nftables.conf`).
+> Une règle `forward` autorise la sortie du réseau entreprise vers « Internet »
+> (`eth1 → eth3`), ce qui laisse passer le téléchargement de la charge et
+> l'exfiltration. Le blocage ciblé du serveur malveillant pourra être ajouté
+> ultérieurement (volet détection/réponse).
 
 ## Chaîne ATT&CK simulée
 | Étape | Tactique | Technique | Mise en œuvre |

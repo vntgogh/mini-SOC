@@ -5,7 +5,7 @@ set -euo pipefail
 IMAGES=(
     "secres/ovs-switch:1.0"
     "secres/host:1.0"
-    "quay.io/frrouting/frr:containerlab-10.7.1"
+    "secres/firewall:1.0"
     "wazuh/wazuh-certs-generator:0.0.5"
     "secres/wazuh-manager:4.14.11"
     "secres/wazuh-indexer:4.14.11"

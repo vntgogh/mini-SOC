@@ -11,6 +11,12 @@ priority=100,in_port=4,dl_src=02:00:00:00:01:04,ip,nw_dst=10.0.20.0/24,actions=c
 # 2. Trafic initié par le SOC vers le réseau entreprise -> enregistrer l'état et laisser passer
 priority=100,in_port=10,ip,nw_src=10.0.20.0/24,nw_dst=10.0.10.0/24,actions=ct(commit),NORMAL
 
+# 2bis. Retour du trafic « Internet » (203.0.113.0/24) vers le réseau entreprise :
+# réponses au téléchargement de la charge et à l'exfiltration vers le C2.
+# La politique de sécurité stateful est appliquée en amont par le pare-feu ;
+# le commutateur se contente ici de livrer les réponses aux hôtes.
+priority=100,in_port=10,ip,nw_src=203.0.113.0/24,nw_dst=10.0.10.0/24,actions=NORMAL
+
 # 3. Trafic normal
 priority=50,in_port=1,dl_src=02:00:00:00:01:01,actions=NORMAL
 priority=50,in_port=2,dl_src=02:00:00:00:01:02,actions=NORMAL
