@@ -1,11 +1,13 @@
 # Profil d'adversaire Caldera — chaîne APT de démonstration.
 # Ordre atomique : découverte -> collecte/archivage -> exfiltration.
-- id: 33618d7f-ca6e-490c-87cb-4c767bd11304
-  name: APT Exfiltration mini-SOC
-  description: >
-    Chaîne APT de démonstration simulant une exfiltration de données depuis
-    host4 (victime de phishing) vers le serveur C2 distant 203.0.113.50.
-  atomic_ordering:
-    - d838e159-8cf6-40fc-860b-185527756906
-    - a89ba754-b009-408b-b27e-8a6d17c16c9a
-    - 8bd167b7-d103-4a1e-94bd-972ac8726135
+# NB : un profil d'adversaire est un mappage YAML (pas une liste, contrairement
+# aux fichiers de capacités).
+id: 33618d7f-ca6e-490c-87cb-4c767bd11304
+name: APT Exfiltration mini-SOC
+description: >
+  Chaîne APT de démonstration simulant une exfiltration de données depuis
+  host4 (victime de phishing) vers le serveur C2 distant 203.0.113.50.
+atomic_ordering:
+  - d838e159-8cf6-40fc-860b-185527756906
+  - a89ba754-b009-408b-b27e-8a6d17c16c9a
+  - 8bd167b7-d103-4a1e-94bd-972ac8726135

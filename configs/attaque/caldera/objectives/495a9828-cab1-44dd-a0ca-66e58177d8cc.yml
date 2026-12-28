@@ -1,0 +1,14 @@
+# Objectif Caldera « default ».
+# Toute opération Caldera référence un objectif ; à défaut, elle utilise
+# l'objectif nommé « default ». Caldera est censé le créer automatiquement au
+# démarrage, mais il est absent de cette image 5.3.0 : sans lui, la boucle
+# d'exécution de chaque opération plante (IndexError dans _load_objective) et
+# aucune capacité n'est jouée. On le fournit donc explicitement.
+id: 495a9828-cab1-44dd-a0ca-66e58177d8cc
+name: default
+description: This is a default objective that runs forever.
+goals:
+  - target: exhaustion
+    value: complete
+    count: 1048576
+    operator: ==
