@@ -56,8 +56,10 @@ fi
 echo "[3/4] Lancement de Containerlab ($TOPO_FILE)..."
 sudo containerlab deploy -t "$TOPO_FILE" --reconfigure
 
-# 4. Rechercher et afficher l'accès au tableau de bord Wazuh
-echo "[4/4] Tableau de bord Wazuh..."
+# 4. Afficher les accès aux interfaces
+echo "[4/4] Interfaces d'accès..."
+echo
+echo "  --- Tableau de bord Wazuh (SOC) ---"
 # Recherche du conteneur du tableau de bord (indépendant du préfixe/nom du labo).
 DASH_CTR="$(docker ps --filter 'name=wazuh-dashboard' --format '{{.Names}}' 2>/dev/null | head -n1 || true)"
 if [ -z "$DASH_CTR" ]; then
@@ -92,3 +94,9 @@ else
     echo "      Utilisateur  : admin"
     echo "      Mot de passe : SecretPassword"
 fi
+
+echo
+echo "  --- Interface MITRE Caldera (C2 attaquant) ---"
+echo "      URL          : http://172.0.255.53:8888"
+echo "      Utilisateur  : admin"
+echo "      Mot de passe : admin"
