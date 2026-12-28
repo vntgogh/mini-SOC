@@ -1,0 +1,75 @@
+<!--
+  Règles Wazuh locales — escalade et mapping MITRE du scénario APT.
+
+  Les alertes Suricata arrivent toutes via la règle générique 86601 (level 3,
+  fixe). On les ré-hausse ici selon le signature_id de nos règles Suricata
+  custom (configs/suricata/local.rules) et on ajoute le mapping ATT&CK pour
+  qu'elles apparaissent dans Threat Hunting > MITRE ATT&CK.
+
+  Plage d'ID locale : 100000-120000.
+-->
+<group name="suricata,apt,attack,">
+
+  <!-- T1041 : exfiltration de données vers le C2 (sid Suricata 1000012) -->
+  <rule id="100010" level="12">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature_id">^1000012$</field>
+    <description>APT T1041 : exfiltration de donnees vers le C2</description>
+    <mitre>
+      <id>T1041</id>
+    </mitre>
+    <group>exfiltration,</group>
+  </rule>
+
+  <!-- T1071 : balise Command and Control Caldera (sid Suricata 1000011) -->
+  <rule id="100011" level="10">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature_id">^1000011$</field>
+    <description>APT T1071 : balise Command and Control (C2) Caldera</description>
+    <mitre>
+      <id>T1071</id>
+    </mitre>
+    <group>command_control,</group>
+  </rule>
+
+  <!-- T1105 : téléchargement de la charge depuis le C2 (sid Suricata 1000010) -->
+  <rule id="100012" level="10">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature_id">^1000010$</field>
+    <description>APT T1105 : telechargement de charge depuis le C2</description>
+    <mitre>
+      <id>T1105</id>
+    </mitre>
+  </rule>
+
+  <!-- Heuristique HTTP sortant : volontairement modérée (anti-bruit) -->
+  <rule id="100013" level="6">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature_id">^1000013$</field>
+    <description>APT : HTTP sortant vers serveur externe (canal C2/exfil potentiel)</description>
+  </rule>
+
+  <!-- T1005 : manipulation des fichiers sensibles (FIM syscheck) -->
+  <rule id="100020" level="10">
+    <if_group>syscheck</if_group>
+    <field name="file">^/opt/donnees-sensibles</field>
+    <description>APT T1005 : manipulation de fichiers sensibles (FIM)</description>
+    <mitre>
+      <id>T1005</id>
+    </mitre>
+  </rule>
+
+  <!-- Corrélation : balise C2 puis exfiltration depuis le même hôte -> campagne.
+       À affiner/tester selon le volume réel d'alertes. -->
+  <rule id="100030" level="14" timeframe="600">
+    <if_sid>100010</if_sid>
+    <if_matched_sid>100011</if_matched_sid>
+    <same_field>src_ip</same_field>
+    <description>APT : campagne multi-etapes (C2 Caldera puis exfiltration) depuis le meme hote</description>
+    <mitre>
+      <id>T1041</id>
+    </mitre>
+    <group>exfiltration,command_control,</group>
+  </rule>
+
+</group>
