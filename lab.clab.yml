@@ -138,7 +138,7 @@ topology:
         - ip link set dev eth1 address 00:00:00:00:00:01
         - ip link set dev eth1 up
         - ip addr add 10.0.10.10/24 dev eth1
-        - ip route add default via 10.0.10.1 dev eth1
+        - ip route replace default via 10.0.10.1 dev eth1
 
     host2:
       group: hosts
@@ -147,7 +147,7 @@ topology:
         - ip link set dev eth1 address 00:00:00:00:00:02
         - ip link set dev eth1 up
         - ip addr add 10.0.10.20/24 dev eth1
-        - ip route add default via 10.0.10.1 dev eth1
+        - ip route replace default via 10.0.10.1 dev eth1
 
     host3:
       group: hosts
@@ -156,7 +156,7 @@ topology:
         - ip link set dev eth1 address 00:00:00:00:00:03
         - ip link set dev eth1 up
         - ip addr add 10.0.10.30/24 dev eth1
-        - ip route add default via 10.0.10.1 dev eth1
+        - ip route replace default via 10.0.10.1 dev eth1
 
     host4:
       group: hosts
@@ -165,7 +165,7 @@ topology:
         - ip link set dev eth1 address 00:00:00:00:00:04
         - ip link set dev eth1 up
         - ip addr add 10.0.10.40/24 dev eth1
-        - ip route add default via 10.0.10.1 dev eth1
+        - ip route replace default via 10.0.10.1 dev eth1
 
     # Serveur distant « Internet » de l'attaquant : héberge MITRE Caldera (C2).
     # Sert la charge utile (agent) et reçoit les données exfiltrées.
@@ -181,7 +181,7 @@ topology:
         - ip link set dev eth1 address 00:00:00:00:00:50
         - ip link set dev eth1 up
         - ip addr add 203.0.113.50/24 dev eth1
-        - ip route add default via 203.0.113.1 dev eth1
+        - ip route replace default via 203.0.113.1 dev eth1
 
   links:
     - endpoints: ["host1:eth1", "switch:p1"]
