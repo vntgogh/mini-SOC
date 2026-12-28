@@ -17,6 +17,8 @@ ENV OVS_BRIDGE=switch \
     OVS_PROTOCOLS="" \
     OVS_CONTROLLER="" \
     OVS_FLOWS_FILE="" \
-    OVS_DEFAULT_FLOW="priority=0,actions=NORMAL"
+    OVS_DEFAULT_FLOW="priority=0,actions=NORMAL" \
+    OVS_MIRROR_SRC_PORTS="" \
+    OVS_MIRROR_DST_PORT=""
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

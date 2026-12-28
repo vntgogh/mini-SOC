@@ -48,12 +48,20 @@ topology:
         - configs/switch/hosts-switch.flows:/etc/openvswitch/switch.flows:ro
       env:
         OVS_BRIDGE: switch
-        OVS_PORTS: p1,p2,p3,p4,p10
+        # p5 = port de sortie du miroir SPAN (sonde Suricata, passive, sans IP).
+        OVS_PORTS: p1,p2,p3,p4,p5,p10
         OVS_HWADDR: "02:00:00:00:01:0A"
         OVS_DPID: "000000000000010a"
         OVS_FAIL_MODE: secure
         # Static flow table : voir configs/switch/hosts-switch.flows
         OVS_FLOWS_FILE: /etc/openvswitch/switch.flows
+        # Miroir de ports natif OVS : l'entrypoint applique ces ports à la fois
+        # en select-src-port (RX = trafic SORTANT des hôtes) et select-dst-port
+        # (TX = trafic ENTRANT vers les hôtes). Les DEUX sens sont donc captés,
+        # y compris les réponses venant du pare-feu (p10) qui ressortent sur
+        # p1-p4. Inutile d'ajouter p10 : ce serait les mêmes paquets en double.
+        OVS_MIRROR_SRC_PORTS: "p1,p2,p3,p4"
+        OVS_MIRROR_DST_PORT: "p5"
 
     soc-switch:
       group: switches
@@ -76,13 +84,23 @@ topology:
       binds: 
         - configs/suricata:/etc/suricata/custom-rules:ro
       exec:
+        # eth1 : interface de CAPTURE (destination du miroir SPAN du hosts-switch).
+        # Aucune IP (pas d'adresse dans le VLAN 10), uniquement une MAC, en mode
+        # promiscuous : sonde passive, invisible et non adressable sur le réseau.
         - ip link set dev eth1 address 00:00:00:00:00:08
         - ip link set dev eth1 up
-        - ip addr add 10.0.20.13/24 dev eth1
+        - ip link set dev eth1 promisc on
+        # eth2 : interface de REPORT dans le VLAN 20 (SOC) vers le backend Wazuh.
+        - ip link set dev eth2 address 00:00:00:00:00:09
+        - ip link set dev eth2 up
+        - ip addr add 10.0.20.13/24 dev eth2
         - mkdir -p /var/lib/suricata/rules
         - ln -sf /etc/suricata/custom-rules/local.rules /var/lib/suricata/rules/suricata.rules
         - /var/ossec/bin/wazuh-control start
-        - suricata -c /etc/suricata/suricata.yaml -S /etc/suricata/custom-rules/local.rules -i eth1 -D
+        # Suricata écoute sur l'interface de capture (le miroir).
+        # -s (et non -S) : charge les règles ET du suricata.yaml ET, en plus,
+        # nos règles custom spécifiques à Caldera (local.rules).
+        - suricata -c /etc/suricata/suricata.yaml -s /etc/suricata/custom-rules/local.rules -i eth1 -D
 
     wazuh-manager:
       kind: linux
@@ -211,7 +229,10 @@ topology:
     - endpoints: ["wazuh-manager:eth1", "soc-switch:p1"]
     - endpoints: ["wazuh-indexer:eth1", "soc-switch:p2"]
     - endpoints: ["wazuh-dashboard:eth1", "soc-switch:p3"]
-    - endpoints: ["suricata:eth1", "soc-switch:p4"]
+    # Suricata : eth1 = capture (miroir SPAN du commutateur entreprise), sans IP ;
+    #            eth2 = report VLAN 20 (SOC) vers le backend Wazuh.
+    - endpoints: ["suricata:eth1", "hosts-switch:p5"]
+    - endpoints: ["suricata:eth2", "soc-switch:p4"]
     - endpoints: ["firewall:eth1", "hosts-switch:p10"]
     - endpoints: ["firewall:eth2", "soc-switch:p10"]
     # Lien « Internet » point-à-point : pare-feu (edge) <-> serveur distant attaquant

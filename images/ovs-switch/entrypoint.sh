@@ -39,6 +39,25 @@ ip link set "$OVS_BRIDGE" up
 # 6. Charger les règles statiques OpenFlow (.flows)
 ovs-ofctl add-flows "$OVS_BRIDGE" "$OVS_FLOWS_FILE"
 
+# 6bis. (optionnel) Miroir de ports SPAN vers une sonde IDS passive.
+# Fonctionnalité native d'Open vSwitch : on copie le trafic (RX + TX) des ports
+# surveillés vers un port de sortie dédié, sur lequel est branchée l'IDS.
+#   OVS_MIRROR_SRC_PORTS : ports surveillés, ex. "p1,p2,p3,p4"
+#   OVS_MIRROR_DST_PORT  : port de sortie du miroir, ex. "p5"
+if [ -n "$OVS_MIRROR_DST_PORT" ] && [ -n "$OVS_MIRROR_SRC_PORTS" ]; then
+    set --
+    srcids=""
+    for p in $(echo "$OVS_MIRROR_SRC_PORTS" | tr ',' ' '); do
+        set -- "$@" -- --id=@"$p" get Port "$p"
+        srcids="${srcids:+$srcids,}@$p"
+    done
+    set -- "$@" -- --id=@mirror_out get Port "$OVS_MIRROR_DST_PORT"
+    set -- "$@" -- --id=@mirror0 create Mirror name=ids-span select-src-port="$srcids" select-dst-port="$srcids" output-port=@mirror_out
+    set -- "$@" -- set Bridge "$OVS_BRIDGE" mirrors=@mirror0
+    ovs-vsctl "$@"
+    echo "Miroir SPAN configuré : [$OVS_MIRROR_SRC_PORTS] (RX+TX) -> $OVS_MIRROR_DST_PORT"
+fi
+
 # 7. Maintenir le conteneur actif sur les logs OVS
 echo "=== $OVS_BRIDGE prêt (datapath: $OVS_DATAPATH) ==="
 ovs-vsctl show

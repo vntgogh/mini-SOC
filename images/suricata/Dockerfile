@@ -26,4 +26,26 @@ RUN printf '%s\n' \
     '  </localfile>' \
     '</ossec_config>' \
     >> /var/ossec/etc/ossec.conf
+
+# Jeu de règles Emerging Threats Open, récupéré au build (nécessite Internet).
+# Stratégie « tout désactivé par défaut, activation ciblée » pour limiter les
+# faux positifs : disable.conf désactive TOUTES les règles (re:.*), puis
+# enable.conf en réactive un minimum utile à nos scénarios :
+#   - téléchargement d'un binaire ELF (charge utile Sandcat) ;
+#   - reconnaissance / scan de ports (scénario de scan SYN).
+# Les règles spécifiques à Caldera (balise /beacon, exfil /file/upload...) sont
+# fournies à part dans configs/suricata/local.rules (ET ne les connaît pas).
+RUN printf '%s\n' 're:.*' > /etc/suricata/disable.conf \
+ && printf '%s\n' \
+      '# Charge utile : téléchargement d un binaire ELF' \
+      're:ELF file download' \
+      '# Reconnaissance : scan de ports' \
+      're:SYN Scan' \
+      're:Nmap' \
+    > /etc/suricata/enable.conf \
+ && suricata-update --no-test \
+      --disable-conf /etc/suricata/disable.conf \
+      --enable-conf /etc/suricata/enable.conf \
+    || echo "AVERTISSEMENT : suricata-update a echoue (pas d Internet au build ?) ; seules les regles custom seront chargees."
+
 ENTRYPOINT ["sleep", "infinity"]
