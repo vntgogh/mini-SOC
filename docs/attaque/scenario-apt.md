@@ -52,7 +52,7 @@ id `33618d7f-ca6e-490c-87cb-4c767bd11304`).
    (identifiants par défaut de Caldera, mode `--insecure` : admin, admin).
 3. **Préparer la victime** (fausses données + agent) :
    ```bash
-   docker exec -i secres-soc-host4 bash -s < scripts/attaque/apt-victim-setup.sh
+   ./scripts/attaque/apt-victim-setup.sh
    ```
 4. **Lancer l'opération d'exfiltration** :
    ```bash
