@@ -68,6 +68,22 @@ RUN printf '%s\n' \
     '</ossec_config>' \
     >> /var/ossec/etc/ossec.conf
 
+# Surveillance d'intégrité de fichiers (FIM) ciblée pour le scénario APT :
+# - /opt/donnees-sensibles : cible de l'exfiltration (tout changement est notable) ;
+# - /tmp restreint (restrict) aux artefacts de l'attaque (binaire Sandcat,
+#   archive « loot ») afin de limiter les faux positifs.
+# Déclenche les règles Wazuh 554 (fichier ajouté) / 550 (fichier modifié).
+RUN printf '%s\n' \
+    '' \
+    '<ossec_config>' \
+    '  <syscheck>' \
+    '    <disabled>no</disabled>' \
+    '    <directories check_all="yes" realtime="yes" report_changes="yes">/opt/donnees-sensibles</directories>' \
+    '    <directories check_all="yes" realtime="yes" restrict="sandcat|loot">/tmp</directories>' \
+    '  </syscheck>' \
+    '</ossec_config>' \
+    >> /var/ossec/etc/ossec.conf
+
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
