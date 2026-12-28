@@ -31,6 +31,10 @@ topology:
           - ip link add link eth1 name eth1.20 type vlan id 20
           - ip link set dev eth1.10 up
           - ip link set dev eth1.20 up
+          # eth2 : lien vers le serveur distant « Internet » (203.0.113.0/24)
+          - ip link set dev eth2 address 00:00:00:00:00:11
+          - ip link set dev eth2 up
+          - ip addr add 203.0.113.1/24 dev eth2
 
     switch:
       group: switches
@@ -134,7 +138,7 @@ topology:
         - ip link set dev eth1 address 00:00:00:00:00:01
         - ip link set dev eth1 up
         - ip addr add 10.0.10.10/24 dev eth1
-        - ip route add 10.0.0.0/16 via 10.0.10.1 dev eth1
+        - ip route add default via 10.0.10.1 dev eth1
 
     host2:
       group: hosts
@@ -143,7 +147,7 @@ topology:
         - ip link set dev eth1 address 00:00:00:00:00:02
         - ip link set dev eth1 up
         - ip addr add 10.0.10.20/24 dev eth1
-        - ip route add 10.0.0.0/16 via 10.0.10.1 dev eth1
+        - ip route add default via 10.0.10.1 dev eth1
 
     host3:
       group: hosts
@@ -152,7 +156,7 @@ topology:
         - ip link set dev eth1 address 00:00:00:00:00:03
         - ip link set dev eth1 up
         - ip addr add 10.0.10.30/24 dev eth1
-        - ip route add 10.0.0.0/16 via 10.0.10.1 dev eth1
+        - ip route add default via 10.0.10.1 dev eth1
 
     host4:
       group: hosts
@@ -161,7 +165,23 @@ topology:
         - ip link set dev eth1 address 00:00:00:00:00:04
         - ip link set dev eth1 up
         - ip addr add 10.0.10.40/24 dev eth1
-        - ip route add 10.0.0.0/16 via 10.0.10.1 dev eth1
+        - ip route add default via 10.0.10.1 dev eth1
+
+    # Serveur distant « Internet » de l'attaquant : héberge MITRE Caldera (C2).
+    # Sert la charge utile (agent) et reçoit les données exfiltrées.
+    attacker:
+      kind: linux
+      image: secres/attacker:1.0
+      mgmt-ipv4: 172.0.255.53
+      ports:
+        - "127.0.0.1:8888:8888"
+      binds:
+        - configs/attaque/caldera:/custom-data:ro
+      exec:
+        - ip link set dev eth1 address 00:00:00:00:00:50
+        - ip link set dev eth1 up
+        - ip addr add 203.0.113.50/24 dev eth1
+        - ip route add default via 203.0.113.1 dev eth1
 
   links:
     - endpoints: ["host1:eth1", "switch:p1"]
@@ -173,3 +193,5 @@ topology:
     - endpoints: ["wazuh-dashboard:eth1", "switch:p7"]
     - endpoints: ["router:eth1", "switch:p10"]
     - endpoints: ["suricata:eth1", "switch:p8"]
+    # Lien « Internet » point-à-point : routeur <-> serveur distant attaquant
+    - endpoints: ["router:eth2", "attacker:eth1"]
