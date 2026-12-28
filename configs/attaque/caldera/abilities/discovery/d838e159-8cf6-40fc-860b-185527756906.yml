@@ -1,5 +1,7 @@
 # Capacité Caldera — Découverte de fichiers (ATT&CK T1083).
 # Parcourt les emplacements susceptibles de contenir des données sensibles.
+# NB : commande sur UNE seule ligne — Caldera supprime les sauts de ligne en
+# construisant la commande de l'agent, ce qui casse les commandes multilignes.
 - id: d838e159-8cf6-40fc-860b-185527756906
   name: Découverte de fichiers sensibles
   description: Recherche les fichiers potentiellement sensibles sur la victime.
@@ -10,7 +12,5 @@
   platforms:
     linux:
       sh:
-        command: |
-          find /home /root /opt/donnees-sensibles -type f \
-            \( -name '*.txt' -o -name '*.csv' -o -name '*.conf' -o -name '*.key' -o -name '*.pem' \) \
-            2>/dev/null
+        command: |-
+          find /home /root /opt/donnees-sensibles -type f \( -name '*.txt' -o -name '*.csv' -o -name '*.conf' -o -name '*.key' -o -name '*.pem' \) 2>/dev/null || true
