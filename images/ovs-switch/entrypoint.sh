@@ -58,12 +58,11 @@ if [ -n "$OVS_MIRROR_DST_PORT" ] && [ -n "$OVS_MIRROR_SRC_PORTS" ]; then
     echo "Miroir SPAN configuré : [$OVS_MIRROR_SRC_PORTS] (RX+TX) -> $OVS_MIRROR_DST_PORT"
 fi
 
-# 6ter. Serveur SSH : canal de la réponse active Wazuh (isolation d'un hôte).
-#        Démarré uniquement si le binaire est présent (image avec openssh).
-if command -v /usr/sbin/sshd >/dev/null 2>&1; then
-    mkdir -p /run/sshd
-    /usr/sbin/sshd
-fi
+# NB : le serveur SSH (canal de la réponse active Wazuh, isolation d'un hôte)
+# n'est PAS démarré ici : lancé en arrière-plan dans cet entrypoint, le démon
+# sshd d'alpine échoue silencieusement au boot. Il est démarré de façon fiable
+# via « exec » dans lab.clab.yml (uniquement sur le hosts-switch), comme pour le
+# firewall.
 
 # 7. Maintenir le conteneur actif sur les logs OVS
 echo "=== $OVS_BRIDGE prêt (datapath: $OVS_DATAPATH) ==="

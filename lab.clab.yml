@@ -64,6 +64,11 @@ topology:
         # p1-p4. Inutile d'ajouter p10 : ce serait les mêmes paquets en double.
         OVS_MIRROR_SRC_PORTS: "p1,p2,p3,p4"
         OVS_MIRROR_DST_PORT: "p5"
+      exec:
+        # Serveur SSH : canal de la réponse active Wazuh (isolation d'un hôte).
+        # Démarré ici (et non dans l'entrypoint) pour un lancement fiable.
+        - mkdir -p /run/sshd
+        - /usr/sbin/sshd
 
     soc-switch:
       group: switches

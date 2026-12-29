@@ -1,8 +1,16 @@
 # Minimal Open vSwitch node for containerlab.
 FROM alpine:3.23
 
-RUN apk add --no-cache openvswitch \
- && mkdir -p /etc/openvswitch /var/run/openvswitch /var/log/openvswitch
+# openssh : canal de la réponse active Wazuh (isolation d'un hôte compromis).
+# Le manager s'y connecte en SSH (clé publique uniquement) pour poser à chaud
+# une règle OpenFlow de blocage du port du poste détecté (ovs-ofctl add-flow).
+RUN apk add --no-cache openvswitch openssh \
+ && mkdir -p /etc/openvswitch /var/run/openvswitch /var/log/openvswitch \
+ && ssh-keygen -A \
+ && sed -i 's/^#*PermitRootLogin.*/PermitRootLogin prohibit-password/' /etc/ssh/sshd_config \
+ && sed -i 's/^#*PubkeyAuthentication.*/PubkeyAuthentication yes/' /etc/ssh/sshd_config \
+ && sed -i 's/^#*PasswordAuthentication.*/PasswordAuthentication no/' /etc/ssh/sshd_config \
+ && mkdir -p /root/.ssh && chmod 700 /root/.ssh
 
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh

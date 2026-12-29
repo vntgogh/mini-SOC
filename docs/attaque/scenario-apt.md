@@ -43,6 +43,29 @@ Capacités et profil personnalisés : `configs/attaque/caldera/`
 (profil d'adversaire « APT Exfiltration mini-SOC »,
 id `33618d7f-ca6e-490c-87cb-4c767bd11304`).
 
+## Réponse active (défense automatisée)
+Deux réponses actives Wazuh (`location: server`, pilotées en SSH depuis le
+manager avec une clé dédiée générée au déploiement) :
+
+1. **Blocage du C2 sur le firewall** — déclenché sur l'exfiltration (`100010` /
+   T1041) ou la corrélation de campagne (`100030`). `block-c2-firewall.sh` se
+   connecte au firewall et ajoute l'adresse du C2 (`203.0.113.50`) à l'ensemble
+   nftables `blocked_c2`. Le canal d'exfiltration est **coupé**, y compris une
+   connexion déjà établie (la règle de blocage précède l'acceptation des
+   connexions `established`). Trace firewall : préfixe `FW_AR_BLOCK:`.
+
+2. **Isolation réseau du poste compromis** — déclenchée sur l'exfiltration
+   (`100010` / T1041) ou la corrélation (`100030`), volontairement pas sur la
+   simple balise C2 (`100011`) pour que la balise puis l'exfiltration restent
+   observables avant la réponse. `isolate-host-ovs.sh`
+   identifie l'hôte fautif (adresse source interne de l'alerte), le mappe sur
+   son port de commutateur (10.0.10.X0 → pX) et se connecte au hosts-switch pour
+   poser une règle OpenFlow `drop` sur ce port (`ovs-ofctl add-flow`). Le poste
+   est alors **isolé du réseau** : plus aucune communication (C2, exfiltration,
+   mouvement latéral) n'est possible depuis ce poste.
+
+Traces communes : `/var/ossec/logs/active-responses.log` (manager).
+
 ## Déroulé
 1. **Déployer le labo** (construit l'image Caldera au premier passage, build
    long, accès Internet requis) :
