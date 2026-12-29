@@ -35,8 +35,9 @@ permet d'atteindre `203.0.113.50`.
 | Livraison de la charge | Initial Access / Execution | T1105 Ingress Tool Transfer | `host4` télécharge l'agent Sandcat depuis le C2 (« malware » du phishing) |
 | Prise de contact | Command and Control | T1071 / T1571 | l'agent balise vers `203.0.113.50:8888` |
 | Découverte | Discovery | T1083 | recherche de fichiers sensibles |
+| Élévation de privilèges | Privilege Escalation | T1548.003 | abus d'une config sudo permissive (`NOPASSWD`) pour obtenir root — requis par l'agent pivoté (`labuser`) ; détectée via sudo (règle 100070). L'agent initial sur `host4` est déjà root et saute l'étape |
 | Persistance | Persistence | T1053.003 | dépôt d'une tâche cron (`/etc/cron.d/system-update`) relançant l'agent — détectée en FIM (règle 100050) |
-| Mouvement latéral | Lateral Movement | T1021.004 (+ T1570) | pivot SSH vers `host1` (10.0.10.10) avec des identifiants volés (`labuser`) : transfert (`scp`) et lancement d'un **second agent Sandcat** → la compromission se propage |
+| Mouvement latéral | Lateral Movement | T1021.004 (+ T1570) | pivot SSH vers `host1` (10.0.10.10) avec des identifiants volés (`labuser`) : transfert (`scp`) et lancement d'un **second agent Sandcat** → la compromission se propage. Le second agent (sur `host1`) n'effectue pas d'auto-pivot vers lui-même |
 | Évasion des défenses | Defense Evasion | T1562.001 | altération de la config de l'agent Wazuh (FIM → règle 100060) puis arrêt brutal de l'agent → silence détecté (règle 100061). Le réseau reste surveillé par Suricata |
 | Collecte | Collection | T1005 / T1560 | archivage des données dans `/tmp/.cache-sys/loot.tar.gz` |
 | Exfiltration | Exfiltration | T1041 | téléversement de l'archive vers le C2 |

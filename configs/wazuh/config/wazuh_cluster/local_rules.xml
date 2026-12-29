@@ -88,6 +88,21 @@
     <group>lateral_movement,</group>
   </rule>
 
+  <!-- T1548.003 : élévation de privilèges par abus de sudo (NOPASSWD).
+       S'appuie sur la règle Wazuh native 5402 (sudo réussi vers root), alimentée
+       par /var/log/auth.log. L'agent pivoté (labuser) l'utilise pour obtenir
+       root avant la persistance et la neutralisation de la supervision. Niveau
+       modéré : sudo est légitime en soi, c'est le contexte (hôte compromis,
+       enchaînement) qui le rend suspect. -->
+  <rule id="100070" level="8">
+    <if_sid>5402</if_sid>
+    <description>APT T1548.003 : elevation de privileges via sudo (acces root obtenu)</description>
+    <mitre>
+      <id>T1548.003</id>
+    </mitre>
+    <group>privilege_escalation,</group>
+  </rule>
+
   <!-- T1053.003 : persistance par tâche planifiée cron (FIM syscheck).
        Déclenchée par le dépôt/modification d'un fichier dans les répertoires
        cron (ex. /etc/cron.d/system-update posé par l'attaquant). -->

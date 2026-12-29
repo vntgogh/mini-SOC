@@ -1,6 +1,10 @@
 # Profil d'adversaire Caldera — chaîne APT de démonstration.
-# Ordre atomique : découverte -> persistance (cron) -> mouvement latéral ->
-# neutralisation de la supervision (évasion) -> collecte/archivage -> exfiltration.
+# Ordre atomique : découverte -> élévation de privilèges (sudo) -> persistance
+# (cron) -> mouvement latéral -> neutralisation de la supervision (évasion) ->
+# collecte/archivage -> exfiltration.
+# L'élévation précède la persistance et l'évasion car celles-ci exigent root :
+# indispensable pour l'agent pivoté qui tourne sous le compte non privilégié
+# labuser (l'agent initial sur host4 est déjà root et saute l'étape).
 # NB : un profil d'adversaire est un mappage YAML (pas une liste, contrairement
 # aux fichiers de capacités).
 id: 33618d7f-ca6e-490c-87cb-4c767bd11304
@@ -12,6 +16,7 @@ description: >
   réseau entreprise.
 atomic_ordering:
   - d838e159-8cf6-40fc-860b-185527756906
+  - b4f1c6d2-3a8e-4f91-bc07-2e9d5a4f1c38
   - c3d9e2a1-7b4f-4e8c-9a16-5f2d8b3c6e07
   - 5bc3c91e-b2db-4df9-a4cc-0caddab9feb5
   - e7a2b9c4-1f8d-4e63-a052-9c3b7d14f6e8

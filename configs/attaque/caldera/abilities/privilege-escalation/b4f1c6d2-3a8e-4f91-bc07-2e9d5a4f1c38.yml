@@ -1,0 +1,22 @@
+# Capacité Caldera — Élévation de privilèges par abus de sudo (ATT&CK T1548.003).
+# L'agent, qui tourne sous un compte non privilégié après le pivot (labuser),
+# découvre que ce compte peut exécuter sudo SANS mot de passe (sudoers mal
+# configuré : /etc/sudoers.d/labuser) et confirme ainsi l'accès root. Les étapes
+# suivantes (persistance, neutralisation de la supervision) s'appuient sur cette
+# élévation pour agir en root. Si l'agent est déjà root (cas de host4), l'étape
+# est sans objet et le signale.
+# L'appel à sudo est journalisé dans /var/log/auth.log et remonté par l'agent
+# Wazuh -> règle 100070 (T1548.003), via la règle sudo native 5402.
+# NB : commande sur UNE seule ligne (Caldera supprime les sauts de ligne).
+- id: b4f1c6d2-3a8e-4f91-bc07-2e9d5a4f1c38
+  name: Élévation de privilèges via sudo
+  description: Abuse d'une configuration sudo permissive (NOPASSWD) pour obtenir les droits root.
+  tactic: privilege-escalation
+  technique:
+    attack_id: T1548.003
+    name: "Abuse Elevation Control Mechanism: Sudo and Sudo Caching"
+  platforms:
+    linux:
+      sh:
+        command: |-
+          if [ "$(id -u)" -eq 0 ]; then echo "deja privilegie (uid 0 sur $(hostname)) : aucune elevation necessaire"; elif sudo -n true 2>/dev/null; then echo "sudoers permissif (NOPASSWD) detecte sur $(hostname) : elevation root confirmee -> $(sudo -n id)"; else echo "elevation impossible : pas de sudo sans mot de passe"; fi

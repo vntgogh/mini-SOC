@@ -2,7 +2,7 @@ FROM debian:bookworm-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     rsyslog iproute2 iputils-ping curl gnupg ca-certificates procps snmpd snmp \
-    openssh-server openssh-client sshpass cron \
+    openssh-server openssh-client sshpass cron sudo \
     && curl -s https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --no-default-keyring --keyring gnupg-ring:/usr/share/keyrings/wazuh.gpg --import \
     && chmod 644 /usr/share/keyrings/wazuh.gpg \
     && echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main" > /etc/apt/sources.list.d/wazuh.list \
@@ -99,6 +99,14 @@ RUN useradd -m -s /bin/bash labuser \
     && echo 'labuser:labpass' | chpasswd \
     && ssh-keygen -A \
     && mkdir -p /run/sshd
+
+# Mauvaise configuration sudo VOLONTAIRE : labuser peut exécuter n'importe quelle
+# commande en root sans mot de passe. Modélise un vecteur d'élévation de
+# privilèges classique (ATT&CK T1548.003 — Sudo and Sudo Caching) : l'agent
+# pivoté (qui tourne en labuser) s'en sert pour installer la persistance et
+# neutraliser la supervision en root. AUCUN usage réel : laboratoire isolé.
+RUN echo 'labuser ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/labuser \
+    && chmod 440 /etc/sudoers.d/labuser
 
 # Générateur de fausses données sensibles (contenu factice aléatoire par poste).
 COPY generate-fake-data.sh /usr/local/bin/generate-fake-data.sh
