@@ -40,6 +40,8 @@ topology:
           - ip link set dev eth3 up
           - ip addr add 203.0.113.1/24 dev eth3
           - nft -f /etc/nftables.conf
+          # Serveur SSH : canal de la réponse active Wazuh (blocage du C2).
+          - /usr/sbin/sshd
 
     hosts-switch:
       group: switches
@@ -124,6 +126,9 @@ topology:
         - configs/wazuh/config/wazuh_cluster/wazuh_manager.conf:/wazuh-config-mount/etc/ossec.conf
         # Règles locales : escalade + mapping MITRE du scénario APT.
         - configs/wazuh/config/wazuh_cluster/local_rules.xml:/wazuh-config-mount/etc/rules/local_rules.xml
+        # Règles locales : télémétrie SNMP des hôtes (fichier séparé pour ne pas
+        # être écrasé par le bind de local_rules.xml).
+        - configs/wazuh/config/wazuh_cluster/snmp_rules.xml:/wazuh-config-mount/etc/rules/snmp_rules.xml
       exec:
         - ip link set dev eth1 address 02:00:00:00:02:01
         - ip link set dev eth1 up

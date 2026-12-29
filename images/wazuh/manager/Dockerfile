@@ -1,33 +1,24 @@
 FROM wazuh/wazuh-manager:4.14.11
 USER root
-RUN dnf install -y iproute iputils && dnf clean all
+# openssh-clients : canal de la réponse active vers le firewall (blocage du C2).
+RUN dnf install -y iproute iputils openssh-clients && dnf clean all
 
-# Règles Wazuh pour la remontée des données SNMP
-# 100201 : règle de base pour la remontée des données SNMP
-# 100202 : alerte si la charge CPU sur 1 min est supérieure au seuil
-# 100203 : alerte si l'espace disque libre est inférieur au seuil
-# 100204 : alerte si l'interface réseau eth1 était à l'état DOWN
-RUN printf '%s\n' \
-    '' \
-    '<group name="snmp,">' \
-    '  <rule id="100201" level="3">' \
-    '    <location>snmp-local</location>' \
-    '    <description>Télémétrie SNMP reçue de l'\''agent</description>' \
-    '  </rule>' \
-    '  <rule id="100202" level="10">' \
-    '    <if_sid>100201</if_sid>' \
-    '    <match>iso.3.6.1.4.1.2021.10.1.100.1 1</match>' \
-    '    <description>Alerte SNMP : surcharge CPU (moyenne 1 min supérieure au seuil)</description>' \
-    '  </rule>' \
-    '  <rule id="100203" level="10">' \
-    '    <if_sid>100201</if_sid>' \
-    '    <match>iso.3.6.1.4.1.8072.1.3.2.3.1.4.4.100.105.115.107 1</match>' \
-    '    <description>Alerte SNMP : espace disque libre inférieur à 15 %</description>' \
-    '  </rule>' \
-    '  <rule id="100204" level="10">' \
-    '    <if_sid>100201</if_sid>' \
-    '    <regex>iso\.3\.6\.1\.2\.1\.2\.2\.1\.8\.[0-9]+ 2</regex>' \
-    '    <description>Alerte SNMP : interface réseau eth1 à l'\''état DOWN</description>' \
-    '  </rule>' \
-    '</group>' \
-    >> /var/ossec/etc/rules/local_rules.xml
+# Script de réponse active : blocage du C2 sur le firewall (déclenché sur
+# détection d'exfiltration, règles 100010 / 100030). Exécuté par wazuh-execd.
+COPY block-c2-firewall.sh /var/ossec/active-response/bin/block-c2-firewall.sh
+RUN chown root:wazuh /var/ossec/active-response/bin/block-c2-firewall.sh \
+    && chmod 750 /var/ossec/active-response/bin/block-c2-firewall.sh
+
+# Script de réponse active : isolation réseau d'un hôte en lien avec le C2
+# (déclenché sur balise C2 / corrélation, règles 100011 / 100030). Pose une
+# règle OpenFlow « drop » sur le port du poste via le hosts-switch.
+COPY isolate-host-ovs.sh /var/ossec/active-response/bin/isolate-host-ovs.sh
+RUN chown root:wazuh /var/ossec/active-response/bin/isolate-host-ovs.sh \
+    && chmod 750 /var/ossec/active-response/bin/isolate-host-ovs.sh
+
+# NB : les règles SNMP (100201-100204) étaient auparavant ajoutées ici à
+# local_rules.xml lors du build, mais elles étaient écrasées au démarrage par le
+# bind-mount de local_rules.xml (copie /wazuh-config-mount -> /var/ossec).
+# Elles sont désormais dans un fichier versionné et monté séparément :
+#   configs/wazuh/config/wazuh_cluster/snmp_rules.xml -> etc/rules/snmp_rules.xml
+# (voir le bloc « binds » du manager dans lab.clab.yml).
