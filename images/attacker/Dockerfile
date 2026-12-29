@@ -83,10 +83,13 @@ RUN cd plugins/emu && pip3 install --break-system-packages -r requirements.txt |
 #   ce certificat (gocat : InsecureSkipVerify). Le canal C2 peut alors être
 #   chiffré : les URI (/beacon, /file/upload) deviennent invisibles pour l'IDS,
 #   d'où une détection par métadonnée TLS (règle Suricata 1000024).
-# Jitter : intervalle de balise élargi (15 à 120 s) pour un beaconing nettement
-#   non périodique, plus difficile à détecter par la régularité temporelle.
+# Jitter : intervalle de balise aléatoire (10 à 30 s) : beaconing non périodique
+#   (plus dur à détecter par la régularité temporelle), tout en gardant une
+#   cadence assez rapide pour que la chaîne APT, jouée pas à pas par le
+#   planificateur « atomic » (1 capacité par balise), se déroule en un temps
+#   raisonnable lors de la démonstration.
 RUN sed -i '/^plugins:/a - ssl' conf/default.yml \
-    && sed -i 's/^sleep_min:.*/sleep_min: 15/; s/^sleep_max:.*/sleep_max: 120/' conf/agents.yml
+    && sed -i 's/^sleep_min:.*/sleep_min: 10/; s/^sleep_max:.*/sleep_max: 30/' conf/agents.yml
 
 STOPSIGNAL SIGINT
 

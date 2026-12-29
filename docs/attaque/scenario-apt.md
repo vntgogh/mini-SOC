@@ -88,9 +88,11 @@ réelle du bruit de fond. Le cron de bruit est posé à la construction de l'ima
 de la tâche déposée au runtime par l'attaquant.
 
 ## C2 plus réaliste (bonus : HTTPS + jitter)
-- **Jitter** : l'agent Sandcat balise avec un intervalle **aléatoire de 15 à 120 s**
+- **Jitter** : l'agent Sandcat balise avec un intervalle **aléatoire de 10 à 30 s**
   (`conf/agents.yml` : `sleep_min`/`sleep_max`) au lieu d'un rythme fixe, ce qui
-  déjoue la détection par régularité temporelle.
+  déjoue la détection par régularité temporelle (cadence volontairement contenue
+  pour que la chaîne, jouée pas à pas par le planificateur `atomic`, reste
+  rapide en démonstration).
 - **HTTPS (chiffrement du canal, T1573)** : le plugin `ssl` de Caldera expose un
   frontal **HTTPS sur 8443** (haproxy, certificat auto-signé ; l'agent l'accepte
   via `InsecureSkipVerify`). On bascule l'agent en HTTPS avec :
@@ -131,6 +133,14 @@ de la tâche déposée au runtime par l'attaquant.
    ```
    Le script crée une opération Caldera avec le profil ci-dessus, attend la
    fin, puis liste les fichiers reçus dans le répertoire d'exfiltration du C2.
+   > Le planificateur **`atomic`** est employé : les capacités sont exécutées
+   > **une par balise, dans l'ordre déclaré**, chaque étape attendant la fin de
+   > la précédente. L'exfiltration — et donc l'isolation du poste déclenchée
+   > dessus — survient ainsi réellement **en dernier**, ce qui laisse observer
+   > le pivot latéral, la persistance et l'évasion avant la coupure réseau. (Le
+   > planificateur `batch`, qui pousse toutes les capacités d'un coup, ferait
+   > terminer l'exfiltration — un `curl` quasi instantané — avant les étapes
+   > plus lentes qui la précèdent.)
 
 ## À vérifier après la première construction
 L'image héberge **MITRE Caldera 5.3.0**, construite à partir d'une adaptation

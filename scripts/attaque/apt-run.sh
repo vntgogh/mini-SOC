@@ -29,10 +29,18 @@ api() { curl -s -H "KEY: $API_KEY" -H "Content-Type: application/json" "$@"; }
 echo "[1/5] Vérification du serveur C2 ($C2_URL)"
 api "$C2_URL/api/v2/health" >/dev/null || { echo "serveur C2 injoignable" >&2; exit 1; }
 
-echo "[2/5] Sélection du planificateur 'batch' et de la source 'basic'"
-planner_id="$(api "$C2_URL/api/v2/planners" | jq -r '.[] | select(.name=="batch") | .id' | head -n1)"
+# Planificateur « atomic » (et non « batch ») : il exécute les capacités UNE
+# par balise, en respectant STRICTEMENT l'ordre déclaré du profil (découverte ->
+# persistance -> mouvement latéral -> évasion -> collecte -> exfiltration) et en
+# attendant la fin de chaque étape avant la suivante. « batch » les poussait
+# toutes d'un coup : l'exfiltration (curl quasi instantané) se terminait alors
+# AVANT les étapes lentes qui la précèdent (pivot SSH, évasion), et l'isolation
+# déclenchée sur l'exfil coupait host4 avant qu'on puisse observer le pivot.
+# Avec « atomic », l'exfiltration — donc l'isolation — survient bien en dernier.
+echo "[2/5] Sélection du planificateur 'atomic' et de la source 'basic'"
+planner_id="$(api "$C2_URL/api/v2/planners" | jq -r '.[] | select(.name=="atomic") | .id' | head -n1)"
 source_id="$(api "$C2_URL/api/v2/sources"  | jq -r '.[] | select(.name=="basic")  | .id' | head -n1)"
-[ -n "$planner_id" ] || { echo "planificateur 'batch' introuvable" >&2; exit 1; }
+[ -n "$planner_id" ] || { echo "planificateur 'atomic' introuvable" >&2; exit 1; }
 echo "    planner=$planner_id source=${source_id:-<aucune>}"
 
 # L'opération ne contacte que les agents « de confiance ». Caldera marque un agent
