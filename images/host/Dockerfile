@@ -81,6 +81,7 @@ RUN printf '%s\n' \
     '<ossec_config>' \
     '  <syscheck>' \
     '    <disabled>no</disabled>' \
+    '    <alert_new_files>yes</alert_new_files>' \
     '    <directories check_all="yes" realtime="yes" report_changes="yes">/opt/donnees-sensibles</directories>' \
     '    <directories check_all="yes" realtime="yes" restrict="sandcat|loot">/tmp</directories>' \
     '    <directories check_all="yes" realtime="yes" report_changes="yes">/etc/cron.d,/etc/cron.daily,/etc/cron.hourly,/etc/crontab</directories>' \
