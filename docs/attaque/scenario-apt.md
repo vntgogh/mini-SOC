@@ -67,6 +67,25 @@ manager avec une clé dédiée générée au déploiement) :
 
 Traces communes : `/var/ossec/logs/active-responses.log` (manager).
 
+## Bruit « légitime » (réalisme)
+Chaque poste exécute périodiquement (cron, en tant que `labuser`) le script
+`/usr/local/bin/noise.sh` qui simule une activité utilisateur normale, afin que
+le trafic d'attaque ne soit pas le seul observé. Après un délai aléatoire de
+2 à 10 s, le script choisit une action pondérée : inactivité, création d'un
+fichier de travail (hors répertoires surveillés par la FIM), analyse du système
+de fichiers, **connexion SSH vers un autre poste** avec échange de fichier (et
+échec d'authentification occasionnel), ou **requête Internet/intranet**
+(recherche, intranet, téléchargement de taille variable).
+
+Conséquence recherchée : le mouvement latéral de l'attaque (SSH `labuser` entre
+postes) se **fond** dans ce bruit — la règle `100040` (SSH interne) et l'heuristique
+`100013` (HTTP sortant) remontent donc régulièrement en **basse priorité**. C'est
+la **corrélation** (`100030`, balise C2 + exfiltration depuis le même hôte) et les
+alertes de forte sévérité (exfiltration `100010`) qui font ressortir la campagne
+réelle du bruit de fond. Le cron de bruit est posé à la construction de l'image
+(référence FIM) : il ne déclenche donc aucune alerte de persistance, au contraire
+de la tâche déposée au runtime par l'attaquant.
+
 ## Déroulé
 1. **Déployer le labo** (construit l'image Caldera au premier passage, build
    long, accès Internet requis) :

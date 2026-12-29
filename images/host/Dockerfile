@@ -103,6 +103,17 @@ RUN useradd -m -s /bin/bash labuser \
 COPY generate-fake-data.sh /usr/local/bin/generate-fake-data.sh
 RUN chmod +x /usr/local/bin/generate-fake-data.sh
 
+# Bruit « légitime » : activité utilisateur simulée exécutée par cron.
+# Le fichier cron est posé À LA CONSTRUCTION (il entre dans la référence FIM =>
+# aucune alerte), contrairement à une tâche de persistance déposée au runtime.
+COPY noise.sh /usr/local/bin/noise.sh
+RUN chmod 755 /usr/local/bin/noise.sh \
+    && printf '%s\n' \
+        '# Bruit legitime : activite utilisateur simulee (voir /usr/local/bin/noise.sh).' \
+        '* * * * * labuser /usr/local/bin/noise.sh >/dev/null 2>&1' \
+        > /etc/cron.d/lab-noise \
+    && chmod 644 /etc/cron.d/lab-noise
+
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
