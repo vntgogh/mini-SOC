@@ -35,6 +35,7 @@ permet d'atteindre `203.0.113.50`.
 | Livraison de la charge | Initial Access / Execution | T1105 Ingress Tool Transfer | `host4` télécharge l'agent Sandcat depuis le C2 (« malware » du phishing) |
 | Prise de contact | Command and Control | T1071 / T1571 | l'agent balise vers `203.0.113.50:8888` |
 | Découverte | Discovery | T1083 | recherche de fichiers sensibles |
+| Mouvement latéral | Lateral Movement | T1021.004 (+ T1570) | pivot SSH vers `host1` (10.0.10.10) avec des identifiants volés (`labuser`) : transfert (`scp`) et lancement d'un **second agent Sandcat** → la compromission se propage |
 | Collecte | Collection | T1005 / T1560 | archivage des données dans `/tmp/.cache-sys/loot.tar.gz` |
 | Exfiltration | Exfiltration | T1041 | téléversement de l'archive vers le C2 |
 
@@ -50,10 +51,13 @@ id `33618d7f-ca6e-490c-87cb-4c767bd11304`).
    ```
 2. **Accéder à l'interface Caldera** (facultatif) : <http://172.0.255.53:8888>
    (identifiants par défaut de Caldera, mode `--insecure` : admin, admin).
-3. **Préparer la victime** (fausses données + agent) :
+3. **Préparer la victime** (télécharge et lance l'agent Sandcat sur `host4`) :
    ```bash
    ./scripts/attaque/apt-victim-setup.sh
    ```
+   > Les fausses données sensibles (`/opt/donnees-sensibles`) sont générées
+   > automatiquement au démarrage de **chaque** conteneur host (contenu factice
+   > aléatoire et distinct par poste) : elles préexistent à la compromission.
 4. **Lancer l'opération d'exfiltration** :
    ```bash
    ./scripts/attaque/apt-run.sh
