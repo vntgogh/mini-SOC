@@ -2,6 +2,7 @@ FROM debian:bookworm-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     rsyslog iproute2 iputils-ping curl gnupg ca-certificates procps snmpd snmp \
+    openssh-server openssh-client sshpass \
     && curl -s https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --no-default-keyring --keyring gnupg-ring:/usr/share/keyrings/wazuh.gpg --import \
     && chmod 644 /usr/share/keyrings/wazuh.gpg \
     && echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main" > /etc/apt/sources.list.d/wazuh.list \
@@ -83,6 +84,18 @@ RUN printf '%s\n' \
     '  </syscheck>' \
     '</ossec_config>' \
     >> /var/ossec/etc/ossec.conf
+
+# Service SSH entre postes (prérequis du mouvement latéral et du bruit légitime).
+# Compte de laboratoire volontairement faible (identifiants « volables »).
+# AUCUNE valeur réelle : environnement de laboratoire isolé.
+RUN useradd -m -s /bin/bash labuser \
+    && echo 'labuser:labpass' | chpasswd \
+    && ssh-keygen -A \
+    && mkdir -p /run/sshd
+
+# Générateur de fausses données sensibles (contenu factice aléatoire par poste).
+COPY generate-fake-data.sh /usr/local/bin/generate-fake-data.sh
+RUN chmod +x /usr/local/bin/generate-fake-data.sh
 
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
