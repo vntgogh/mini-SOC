@@ -10,10 +10,10 @@
 -->
 <group name="suricata,apt,attack,">
 
-  <!-- T1041 : exfiltration de données vers le C2 (sid Suricata 1000012) -->
+  <!-- T1041 : exfiltration de données vers le C2 (sid Suricata 1000022) -->
   <rule id="100010" level="12">
     <if_sid>86601</if_sid>
-    <field name="alert.signature_id">^1000012$</field>
+    <field name="alert.signature_id">^1000022$</field>
     <description>APT T1041 : exfiltration de donnees vers le C2</description>
     <mitre>
       <id>T1041</id>
@@ -21,10 +21,10 @@
     <group>exfiltration,</group>
   </rule>
 
-  <!-- T1071 : balise Command and Control Caldera (sid Suricata 1000011) -->
+  <!-- T1071 : balise Command and Control Caldera (sid Suricata 1000021) -->
   <rule id="100011" level="10">
     <if_sid>86601</if_sid>
-    <field name="alert.signature_id">^1000011$</field>
+    <field name="alert.signature_id">^1000021$</field>
     <description>APT T1071 : balise Command and Control (C2) Caldera</description>
     <mitre>
       <id>T1071</id>
@@ -32,10 +32,10 @@
     <group>command_control,</group>
   </rule>
 
-  <!-- T1105 : téléchargement de la charge depuis le C2 (sid Suricata 1000010) -->
+  <!-- T1105 : téléchargement de la charge depuis le C2 (sid Suricata 1000020) -->
   <rule id="100012" level="10">
     <if_sid>86601</if_sid>
-    <field name="alert.signature_id">^1000010$</field>
+    <field name="alert.signature_id">^1000020$</field>
     <description>APT T1105 : telechargement de charge depuis le C2</description>
     <mitre>
       <id>T1105</id>
@@ -45,7 +45,7 @@
   <!-- Heuristique HTTP sortant : volontairement modérée (anti-bruit) -->
   <rule id="100013" level="6">
     <if_sid>86601</if_sid>
-    <field name="alert.signature_id">^1000013$</field>
+    <field name="alert.signature_id">^1000023$</field>
     <description>APT : HTTP sortant vers serveur externe (canal C2/exfil potentiel)</description>
   </rule>
 
@@ -57,6 +57,21 @@
     <mitre>
       <id>T1005</id>
     </mitre>
+  </rule>
+
+  <!-- T1021.004 : mouvement latéral SSH entre postes du réseau entreprise.
+       S'appuie sur auth.log (déjà collecté) : la règle 5715 (login SSH réussi)
+       filtrée sur une source interne 10.0.10.0/24. Le bruit légitime inter-hôtes
+       déclenchera aussi cette règle (niveau modéré) : le tri se fait par
+       corrélation avec le C2 (voir plus bas). -->
+  <rule id="100040" level="6">
+    <if_sid>5715</if_sid>
+    <srcip>10.0.10.0/24</srcip>
+    <description>SSH interne poste-a-poste (mouvement lateral potentiel T1021)</description>
+    <mitre>
+      <id>T1021.004</id>
+    </mitre>
+    <group>lateral_movement,</group>
   </rule>
 
   <!-- Corrélation : balise C2 puis exfiltration depuis le même hôte -> campagne.
