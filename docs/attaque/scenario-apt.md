@@ -35,6 +35,7 @@ permet d'atteindre `203.0.113.50`.
 | Livraison de la charge | Initial Access / Execution | T1105 Ingress Tool Transfer | `host4` télécharge l'agent Sandcat depuis le C2 (« malware » du phishing) |
 | Prise de contact | Command and Control | T1071 / T1571 | l'agent balise vers `203.0.113.50:8888` |
 | Découverte | Discovery | T1083 | recherche de fichiers sensibles |
+| Persistance | Persistence | T1053.003 | dépôt d'une tâche cron (`/etc/cron.d/system-update`) relançant l'agent — détectée en FIM (règle 100050) |
 | Mouvement latéral | Lateral Movement | T1021.004 (+ T1570) | pivot SSH vers `host1` (10.0.10.10) avec des identifiants volés (`labuser`) : transfert (`scp`) et lancement d'un **second agent Sandcat** → la compromission se propage |
 | Collecte | Collection | T1005 / T1560 | archivage des données dans `/tmp/.cache-sys/loot.tar.gz` |
 | Exfiltration | Exfiltration | T1041 | téléversement de l'archive vers le C2 |

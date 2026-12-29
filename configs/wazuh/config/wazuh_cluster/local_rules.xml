@@ -74,6 +74,30 @@
     <group>lateral_movement,</group>
   </rule>
 
+  <!-- T1053.003 : persistance par tâche planifiée cron (FIM syscheck).
+       Déclenchée par le dépôt/modification d'un fichier dans les répertoires
+       cron (ex. /etc/cron.d/system-update posé par l'attaquant). -->
+  <rule id="100050" level="10">
+    <if_group>syscheck</if_group>
+    <field name="file">^/etc/cron|^/var/spool/cron</field>
+    <description>APT T1053.003 : persistance via tache planifiee (cron)</description>
+    <mitre>
+      <id>T1053.003</id>
+    </mitre>
+    <group>persistence,</group>
+  </rule>
+
+  <!-- T1543.002 : persistance par service systemd (FIM syscheck). -->
+  <rule id="100051" level="10">
+    <if_group>syscheck</if_group>
+    <field name="file">^/etc/systemd/system</field>
+    <description>APT T1543.002 : persistance via service systemd</description>
+    <mitre>
+      <id>T1543.002</id>
+    </mitre>
+    <group>persistence,</group>
+  </rule>
+
   <!-- Corrélation : balise C2 puis exfiltration depuis le même hôte -> campagne.
        À affiner/tester selon le volume réel d'alertes. -->
   <rule id="100030" level="14" timeframe="600">

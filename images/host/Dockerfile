@@ -2,7 +2,7 @@ FROM debian:bookworm-slim
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     rsyslog iproute2 iputils-ping curl gnupg ca-certificates procps snmpd snmp \
-    openssh-server openssh-client sshpass \
+    openssh-server openssh-client sshpass cron \
     && curl -s https://packages.wazuh.com/key/GPG-KEY-WAZUH | gpg --no-default-keyring --keyring gnupg-ring:/usr/share/keyrings/wazuh.gpg --import \
     && chmod 644 /usr/share/keyrings/wazuh.gpg \
     && echo "deb [signed-by=/usr/share/keyrings/wazuh.gpg] https://packages.wazuh.com/4.x/apt/ stable main" > /etc/apt/sources.list.d/wazuh.list \
@@ -72,7 +72,9 @@ RUN printf '%s\n' \
 # Surveillance d'intégrité de fichiers (FIM) ciblée pour le scénario APT :
 # - /opt/donnees-sensibles : cible de l'exfiltration (tout changement est notable) ;
 # - /tmp restreint (restrict) aux artefacts de l'attaque (binaire Sandcat,
-#   archive « loot ») afin de limiter les faux positifs.
+#   archive « loot ») afin de limiter les faux positifs ;
+# - répertoires de persistance (cron, systemd) : détection d'une tâche planifiée
+#   ou d'un service déposé par l'attaquant (T1053.003 / T1543.002).
 # Déclenche les règles Wazuh 554 (fichier ajouté) / 550 (fichier modifié).
 RUN printf '%s\n' \
     '' \
@@ -81,6 +83,9 @@ RUN printf '%s\n' \
     '    <disabled>no</disabled>' \
     '    <directories check_all="yes" realtime="yes" report_changes="yes">/opt/donnees-sensibles</directories>' \
     '    <directories check_all="yes" realtime="yes" restrict="sandcat|loot">/tmp</directories>' \
+    '    <directories check_all="yes" realtime="yes" report_changes="yes">/etc/cron.d,/etc/cron.daily,/etc/cron.hourly,/etc/crontab</directories>' \
+    '    <directories check_all="yes" realtime="yes">/var/spool/cron</directories>' \
+    '    <directories check_all="yes" realtime="yes">/etc/systemd/system</directories>' \
     '  </syscheck>' \
     '</ossec_config>' \
     >> /var/ossec/etc/ossec.conf
