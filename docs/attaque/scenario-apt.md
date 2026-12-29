@@ -69,6 +69,34 @@ manager avec une clé dédiée générée au déploiement) :
 
 Traces communes : `/var/ossec/logs/active-responses.log` (manager).
 
+### Effet de confinement sur le poste pivoté (comportement attendu)
+Le blocage du C2 au niveau du pare-feu est **volontairement global** (ensemble
+nftables `blocked_c2` matché sur `ip daddr`, sans filtrage par IP source) et
+couvre donc tout le segment entreprise (10.0.10.0/24), pas seulement l'hôte
+fautif. Conséquence observée à la démonstration :
+
+- host4 exfiltre → règles `100010` + `100030` → `block-c2-firewall.sh` ajoute
+  `203.0.113.50` à `blocked_c2`.
+- Au même instant, host1 (compromis par le pivot) vient à peine de poser sa
+  persistance ; il lui reste à exécuter l'évasion (neutralisation de son agent
+  Wazuh), la collecte et l'exfiltration.
+- Dès le blocage posé, **l'agent Sandcat de host1 ne peut plus joindre le C2** :
+  Caldera le passe en `trusted=False` après expiration de son timeout, les
+  liens restants (latéral, évasion, collecte, exfil) basculent en statut `-4`
+  (UNTRUSTED) et **ne s'exécutent jamais**.
+- host1 reste donc compromis « dormant » : binaire Sandcat toujours en mémoire,
+  `/etc/cron.d/system-update` en place, mais **sans canal de commande**.
+  L'évasion n'ayant pas eu lieu, l'agent Wazuh de host1 reste actif et **le
+  SOC conserve toute sa visibilité sur ce poste** (contrairement à host4 qui
+  apparaît `Disconnected` dans la console).
+
+Ce décalage de statut entre host4 (`Disconnected`) et host1 (`Active`) à la fin
+d'un run est donc **le signe que la défense a contenu la propagation**, pas un
+défaut du scénario. Si l'on souhaite forcer l'exécution complète de la chaîne
+sur l'agent pivoté pour la pédagogie, il faut soit désactiver temporairement la
+réponse active firewall, soit la restreindre à l'adresse source de l'hôte
+fautif (filtrage par `ip saddr`) — au prix d'un confinement moins large.
+
 ## Bruit « légitime » (réalisme)
 Chaque poste exécute périodiquement (cron, en tant que `labuser`) le script
 `/usr/local/bin/noise.sh` qui simule une activité utilisateur normale, afin que
