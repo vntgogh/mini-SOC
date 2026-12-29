@@ -1,17 +1,23 @@
-alert icmp any any -> any any (msg:"TEST - Ping ICMP detecte"; sid:1000001; rev:1;)
+# Alerte sur les pings
+alert icmp any any -> any any (msg:"Ping ICMP detecte"; sid:1000001; rev:1;)
+
+# Scan de ports TCP vers le VLAN PC : une seule alerte par source et par fenêtre de 10 s, dès le 15e SYN.
+# Destination limitée à 10.0.10.0/24 pour ignorer les échanges internes du SOC (dashboard, indexer, manager).
+alert tcp any any -> 10.0.10.0/24 any (msg:"ATTAQUE - Scan de ports TCP detecte"; flags:S; threshold:type both, track by_src, count 15, seconds 10; classtype:attempted-recon; sid:1000010; rev:2;)
+
 # === Scénario APT (exfiltration via Caldera C2) ===
 # Détection déterministe des étapes réseau propres à notre C2 Caldera : le
 # trafic est en HTTP clair vers 203.0.113.50:8888, d'où des correspondances de
 # contenu sur les URI. SID dans la plage locale (>= 1000000).
 
 # T1105 - Téléchargement de la charge (agent Sandcat) depuis le C2
-alert http 10.0.10.0/24 any -> 203.0.113.0/24 any (msg:"APT T1105 - Telechargement de charge depuis le C2 (/file/download)"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/file/download"; classtype:trojan-activity; sid:1000010; rev:1;)
+alert http 10.0.10.0/24 any -> 203.0.113.0/24 any (msg:"APT T1105 - Telechargement de charge depuis le C2 (/file/download)"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/file/download"; classtype:trojan-activity; sid:1000020; rev:1;)
 
 # T1071 - Balise de l'agent Caldera Sandcat vers le C2
-alert http 10.0.10.0/24 any -> 203.0.113.0/24 any (msg:"APT T1071 - Balise C2 Caldera Sandcat (/beacon)"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/beacon"; classtype:command-and-control; sid:1000011; rev:1;)
+alert http 10.0.10.0/24 any -> 203.0.113.0/24 any (msg:"APT T1071 - Balise C2 Caldera Sandcat (/beacon)"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/beacon"; classtype:command-and-control; sid:1000021; rev:1;)
 
 # T1041 - Exfiltration de données vers le C2
-alert http 10.0.10.0/24 any -> 203.0.113.0/24 any (msg:"APT T1041 - Exfiltration de donnees vers le C2 (POST /file/upload)"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/file/upload"; classtype:data-theft; sid:1000012; rev:1;)
+alert http 10.0.10.0/24 any -> 203.0.113.0/24 any (msg:"APT T1041 - Exfiltration de donnees vers le C2 (POST /file/upload)"; flow:to_server,established; http.method; content:"POST"; http.uri; content:"/file/upload"; classtype:data-theft; sid:1000022; rev:1;)
 
 # Heuristique - Tout HTTP sortant du réseau entreprise vers le serveur « Internet »
-alert http 10.0.10.0/24 any -> 203.0.113.0/24 any (msg:"APT - HTTP sortant vers serveur externe (canal C2/exfil potentiel)"; flow:to_server,established; classtype:policy-violation; sid:1000013; rev:1;)
+alert http 10.0.10.0/24 any -> 203.0.113.0/24 any (msg:"APT - HTTP sortant vers serveur externe (canal C2/exfil potentiel)"; flow:to_server,established; classtype:policy-violation; sid:1000023; rev:1;)
