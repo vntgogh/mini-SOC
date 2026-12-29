@@ -98,6 +98,32 @@
     <group>persistence,</group>
   </rule>
 
+  <!-- T1562.001 : altération de la configuration de l'agent de supervision.
+       Déclenchée par une modification FIM de /var/ossec/etc/ossec.conf (ex.
+       l'attaquant redirige la collecte d'auth.log vers /dev/null). -->
+  <rule id="100060" level="12">
+    <if_group>syscheck</if_group>
+    <field name="file">^/var/ossec/etc/ossec.conf</field>
+    <description>APT T1562.001 : alteration de la configuration de l'agent Wazuh (evasion)</description>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+    <group>defense_evasion,</group>
+  </rule>
+
+  <!-- T1562.001 : silence d'un agent (déconnexion). Dans ce laboratoire les
+       agents restent connectés : une déconnexion inattendue peut traduire une
+       neutralisation de la supervision par l'attaquant. S'appuie sur la règle
+       504 (Wazuh agent disconnected). -->
+  <rule id="100061" level="10">
+    <if_sid>504</if_sid>
+    <description>APT T1562.001 : agent Wazuh silencieux (deconnexion = possible neutralisation)</description>
+    <mitre>
+      <id>T1562.001</id>
+    </mitre>
+    <group>defense_evasion,</group>
+  </rule>
+
   <!-- Corrélation : balise C2 puis exfiltration depuis le même hôte -> campagne.
        À affiner/tester selon le volume réel d'alertes. -->
   <rule id="100030" level="14" timeframe="600">

@@ -87,6 +87,7 @@ RUN printf '%s\n' \
     '    <directories check_all="yes" realtime="yes" report_changes="yes">/etc/cron.d,/etc/cron.daily,/etc/cron.hourly,/etc/crontab</directories>' \
     '    <directories check_all="yes" realtime="yes">/var/spool/cron</directories>' \
     '    <directories check_all="yes" realtime="yes">/etc/systemd/system</directories>' \
+    '    <directories check_all="yes" realtime="yes" report_changes="yes">/var/ossec/etc/ossec.conf</directories>' \
     '  </syscheck>' \
     '</ossec_config>' \
     >> /var/ossec/etc/ossec.conf
