@@ -39,7 +39,7 @@ COPY --from=ui-build /usr/src/app/plugins/magma/dist /usr/src/app/plugins/magma/
 RUN apt-get update && \
     apt-get --no-install-recommends -y install \
         git curl unzip python3-dev python3-pip golang-go mingw-w64 zlib1g gcc \
-        ca-certificates iproute2 iputils-ping && \
+        ca-certificates iproute2 iputils-ping haproxy && \
     rm -rf /var/lib/apt/lists/*
 
 # Correctif de fin de ligne (variante corrigée de l'officiel : passe par une copie
@@ -76,6 +76,17 @@ RUN (find . -type d -name ".git") | xargs rm -rf || true
 RUN cd plugins/sandcat/gocat && go mod tidy && go mod download
 RUN cd plugins/sandcat && ./update-agents.sh
 RUN cd plugins/emu && pip3 install --break-system-packages -r requirements.txt || true
+
+# --- Bonus : C2 plus réaliste (HTTPS + jitter) -------------------------------
+# HTTPS : activation du plugin « ssl » de Caldera (haproxy en frontal, 8443 ->
+#   8888, certificat auto-signé fourni par le plugin). L'agent Sandcat accepte
+#   ce certificat (gocat : InsecureSkipVerify). Le canal C2 peut alors être
+#   chiffré : les URI (/beacon, /file/upload) deviennent invisibles pour l'IDS,
+#   d'où une détection par métadonnée TLS (règle Suricata 1000024).
+# Jitter : intervalle de balise élargi (15 à 120 s) pour un beaconing nettement
+#   non périodique, plus difficile à détecter par la régularité temporelle.
+RUN sed -i '/^plugins:/a - ssl' conf/default.yml \
+    && sed -i 's/^sleep_min:.*/sleep_min: 15/; s/^sleep_max:.*/sleep_max: 120/' conf/agents.yml
 
 STOPSIGNAL SIGINT
 

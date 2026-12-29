@@ -49,6 +49,20 @@
     <description>APT : HTTP sortant vers serveur externe (canal C2/exfil potentiel)</description>
   </rule>
 
+  <!-- T1573 : canal C2 chiffré (TLS/HTTPS vers le serveur externe). Sous TLS les
+       URI sont invisibles : on s'appuie sur la métadonnée TLS + la destination
+       (sid Suricata 1000024). Niveau intermédiaire : plus suspect qu'un simple
+       HTTP sortant, car TLS vers une IP « Internet » non résolue par un domaine. -->
+  <rule id="100014" level="8">
+    <if_sid>86601</if_sid>
+    <field name="alert.signature_id">^1000024$</field>
+    <description>APT T1573 : canal C2 chiffre (TLS) vers serveur externe</description>
+    <mitre>
+      <id>T1573</id>
+    </mitre>
+    <group>command_control,</group>
+  </rule>
+
   <!-- T1005 : manipulation des fichiers sensibles (FIM syscheck) -->
   <rule id="100020" level="10">
     <if_group>syscheck</if_group>

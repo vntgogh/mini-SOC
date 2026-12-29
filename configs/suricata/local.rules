@@ -21,3 +21,9 @@ alert http 10.0.10.0/24 any -> 203.0.113.0/24 any (msg:"APT T1041 - Exfiltration
 
 # Heuristique - Tout HTTP sortant du réseau entreprise vers le serveur « Internet »
 alert http 10.0.10.0/24 any -> 203.0.113.0/24 any (msg:"APT - HTTP sortant vers serveur externe (canal C2/exfil potentiel)"; flow:to_server,established; classtype:policy-violation; sid:1000023; rev:1;)
+
+# Bonus - C2 chiffré (HTTPS/TLS). Sous TLS, les URI (/beacon, /file/upload) sont
+# illisibles : les règles de contenu ci-dessus ne matchent plus. On détecte alors
+# le canal chiffré par sa DESTINATION (serveur C2 externe) via le handshake TLS.
+# Le bruit légitime vers cette plage est en HTTP clair, donc peu de faux positifs.
+alert tls 10.0.10.0/24 any -> 203.0.113.0/24 any (msg:"APT T1573 - Session TLS chiffree vers serveur externe (canal C2 chiffre potentiel)"; flow:to_server,established; classtype:command-and-control; sid:1000024; rev:1;)

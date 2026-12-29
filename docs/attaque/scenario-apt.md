@@ -87,6 +87,29 @@ réelle du bruit de fond. Le cron de bruit est posé à la construction de l'ima
 (référence FIM) : il ne déclenche donc aucune alerte de persistance, au contraire
 de la tâche déposée au runtime par l'attaquant.
 
+## C2 plus réaliste (bonus : HTTPS + jitter)
+- **Jitter** : l'agent Sandcat balise avec un intervalle **aléatoire de 15 à 120 s**
+  (`conf/agents.yml` : `sleep_min`/`sleep_max`) au lieu d'un rythme fixe, ce qui
+  déjoue la détection par régularité temporelle.
+- **HTTPS (chiffrement du canal, T1573)** : le plugin `ssl` de Caldera expose un
+  frontal **HTTPS sur 8443** (haproxy, certificat auto-signé ; l'agent l'accepte
+  via `InsecureSkipVerify`). On bascule l'agent en HTTPS avec :
+  ```bash
+  C2_SERVER=https://203.0.113.50:8443 ./scripts/attaque/apt-victim-setup.sh
+  ```
+  **Compromis de détection** (volontairement illustré) :
+  - en **HTTP** (défaut, 8888) : les URI sont en clair → règles `1000020-1000022`
+    (`/beacon`, `/file/download`, `/file/upload`) → `100010`/`100030` → **réponses
+    actives** déclenchées. Détection fine et réponse automatique.
+  - en **HTTPS** (8443) : les URI sont chiffrées → les règles de contenu ne
+    matchent plus. Le canal reste détecté par **métadonnée TLS + destination**
+    (règle Suricata `1000024` → Wazuh `100014`, T1573), mais sans la granularité
+    balise/exfil : c'est tout l'enjeu réaliste du C2 chiffré (visibilité réduite).
+
+  HTTP reste le mode par défaut pour préserver la chaîne détection→réponse complète
+  de la démonstration ; HTTPS est un mode optionnel pour illustrer l'évasion par
+  chiffrement.
+
 ## Déroulé
 1. **Déployer le labo** (construit l'image Caldera au premier passage, build
    long, accès Internet requis) :
